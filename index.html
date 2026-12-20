@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meine Apps – Übersicht</title>
+<meta name="description" content="Landing Page mit allen meinen Apps auf GitHub Pages.">
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --card-hover: #1c2330;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+    background: radial-gradient(1200px 600px at 50% -10%, #1b2a4a 0%, var(--bg) 55%) fixed, var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    text-align: center;
+    padding: 64px 24px 32px;
+  }
+  header .avatar {
+    width: 88px; height: 88px;
+    border-radius: 50%;
+    border: 3px solid var(--border);
+    margin-bottom: 16px;
+  }
+  header h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    letter-spacing: -0.02em;
+  }
+  header p {
+    color: var(--muted);
+    margin-top: 10px;
+    font-size: 1.05rem;
+  }
+  main {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 24px 64px;
+    flex: 1;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 24px;
+  }
+  a.tile {
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    text-decoration: none;
+    color: var(--text);
+    transition: transform .15s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  a.tile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--tile-glow, transparent);
+    opacity: 0;
+    transition: opacity .15s ease;
+    pointer-events: none;
+  }
+  a.tile:hover {
+    transform: translateY(-4px);
+    background: var(--card-hover);
+    border-color: var(--accent);
+    box-shadow: 0 12px 32px rgba(0,0,0,.45);
+  }
+  a.tile:hover::before { opacity: .12; }
+  .tile .emoji {
+    font-size: 3rem;
+    line-height: 1;
+    margin-bottom: 18px;
+  }
+  .tile h2 {
+    font-size: 1.6rem;
+    letter-spacing: -0.01em;
+    margin-bottom: 8px;
+  }
+  .tile .desc {
+    color: var(--muted);
+    font-size: .98rem;
+    line-height: 1.45;
+    flex: 1;
+  }
+  .tile .meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    font-size: .75rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: rgba(255,255,255,.03);
+  }
+  .badge.lang { color: #d2a8ff; border-color: rgba(210,168,255,.35); }
+  .tile .open {
+    margin-top: 18px;
+    align-self: flex-start;
+    font-weight: 600;
+    color: var(--accent);
+    font-size: 1rem;
+  }
+  a.tile:hover .open::after { content: " →"; }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: .85rem;
+    padding: 24px;
+    border-top: 1px solid var(--border);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  @media (max-width: 480px) {
+    .grid { grid-template-columns: 1fr; }
+    header { padding: 40px 16px 24px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a href="https://github.com/2rd7c2w7yy-gif" target="_blank" rel="noopener">
+    <img class="avatar" src="https://avatars.githubusercontent.com/u/359490528?v=4" alt="GitHub Avatar" loading="lazy">
+  </a>
+  <h1>Meine Apps</h1>
+  <p>Alle meine Apps auf GitHub Pages – zum Öffnen einfach auf eine Kachel klicken.</p>
+</header>
+<main>
+  <div class="grid">
+
+    <a class="tile" style="--tile-glow:#f7b731" href="https://2rd7c2w7yy-gif.github.io/Fotobox/" target="_blank" rel="noopener">
+      <div class="emoji">🎉</div>
+      <h2>Fotobox</h2>
+      <p class="desc">Party-Fotobox als Webapp – Fotos aufnehmen, Galerie ansehen und Bilder teilen, direkt im Browser.</p>
+      <div class="meta">
+        <span class="badge lang">JavaScript</span>
+        <span class="badge">GitHub Pages</span>
+      </div>
+      <span class="open">App öffnen</span>
+    </a>
+
+    <a class="tile" style="--tile-glow:#4dabf7" href="https://2rd7c2w7yy-gif.github.io/HandballDashboard/" target="_blank" rel="noopener">
+      <div class="emoji">🤾</div>
+      <h2>HandballDashboard</h2>
+      <p class="desc">Handball-Dashboard der JSG Ilvesheim/Ladenburg – wJB Dashboard 2026/27 mit Sport-Analytics.</p>
+      <div class="meta">
+        <span class="badge lang">TypeScript · React</span>
+        <span class="badge">GitHub Pages</span>
+      </div>
+      <span class="open">App öffnen</span>
+    </a>
+
+    <a class="tile" style="--tile-glow:#69db7c" href="https://2rd7c2w7yy-gif.github.io/TTDashboard/" target="_blank" rel="noopener">
+      <div class="emoji">🏓</div>
+      <h2>TTDashboard</h2>
+      <p class="desc">Tischtennis-Dashboard der DJK Käfertal/Vogelstang – Saison 2026/27, Rangliste und Spieltage.</p>
+      <div class="meta">
+        <span class="badge lang">TypeScript · React</span>
+        <span class="badge">GitHub Pages</span>
+      </div>
+      <span class="open">App öffnen</span>
+    </a>
+
+    <a class="tile" style="--tile-glow:#ff8787" href="https://2rd7c2w7yy-gif.github.io/drumcoach/" target="_blank" rel="noopener">
+      <div class="emoji">🥁</div>
+      <h2>DrumCoach</h2>
+      <p class="desc">DrumCoach AI – Alesis Edition (v3.0): Schlagzeug-Coach für iPhone &amp; iPad Studio.</p>
+      <div class="meta">
+        <span class="badge lang">JavaScript</span>
+        <span class="badge">GitHub Pages</span>
+      </div>
+      <span class="open">App öffnen</span>
+    </a>
+
+    <a class="tile" style="--tile-glow:#ffa94d" href="https://2rd7c2w7yy-gif.github.io/Rezeptbibliothek/" target="_blank" rel="noopener">
+      <div class="emoji">🍳</div>
+      <h2>Rezeptbibliothek</h2>
+      <p class="desc">Maltes Kook Kist – deine Rezeptbibliothek: Rezepte sammeln, speichern und wiederfinden.</p>
+      <div class="meta">
+        <span class="badge lang">Swift · SwiftUI</span>
+        <span class="badge">GitHub Pages</span>
+      </div>
+      <span class="open">App öffnen</span>
+    </a>
+
+    <a class="tile" style="--tile-glow:#b197fc" href="https://2rd7c2w7yy-gif.github.io/Franklin_Vice/" target="_blank" rel="noopener">
+      <div class="emoji">🎸</div>
+      <h2>Franklin Vice</h2>
+      <p class="desc">FRANKLIN VICE — Mannheim-Käfertal. Band-/Projekt-Seite mit Fotos und Infos.</p>
+      <div class="meta">
+        <span class="badge">Webseite</span>
+        <span class="badge">GitHub Pages</span>
+      </div>
+      <span class="open">App öffnen</span>
+    </a>
+
+  </div>
+</main>
+<footer>
+  Alle Apps liegen auf <a href="https://github.com/2rd7c2w7yy-gif" target="_blank" rel="noopener">github.com/2rd7c2w7yy-gif</a> · Quellcode jedes Projekts ist auf GitHub einsehbar.
+</footer>
+</body>
+</html>
