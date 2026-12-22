@@ -50,6 +50,26 @@
     padding: 24px 24px 64px;
     flex: 1;
   }
+  .section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.35rem;
+    letter-spacing: -0.01em;
+    margin: 28px 0 18px;
+  }
+  .section:first-child { margin-top: 0; }
+  .section .pill {
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid;
+  }
+  .section.ready .pill { color: #3fb950; border-color: rgba(63,185,80,.4); background: rgba(63,185,80,.1); }
+  .section.wip .pill { color: #d29922; border-color: rgba(210,153,34,.4); background: rgba(210,153,34,.1); }
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -148,18 +168,12 @@
   <p>Alle meine Apps auf GitHub Pages – zum Öffnen einfach auf eine Kachel klicken.</p>
 </header>
 <main>
-  <div class="grid">
 
-    <a class="tile" style="--tile-glow:#f7b731" href="https://2rd7c2w7yy-gif.github.io/Fotobox/" target="_blank" rel="noopener">
-      <div class="emoji">🎉</div>
-      <h2>Fotobox</h2>
-      <p class="desc">Party-Fotobox als Webapp – Fotos aufnehmen, Galerie ansehen und Bilder teilen, direkt im Browser.</p>
-      <div class="meta">
-        <span class="badge lang">JavaScript</span>
-        <span class="badge">GitHub Pages</span>
-      </div>
-      <span class="open">App öffnen</span>
-    </a>
+  <div class="section ready">
+    <span>✅ Ready to Go</span>
+    <span class="pill">Ready to Go</span>
+  </div>
+  <div class="grid">
 
     <a class="tile" style="--tile-glow:#4dabf7" href="https://2rd7c2w7yy-gif.github.io/HandballDashboard/" target="_blank" rel="noopener">
       <div class="emoji">🤾</div>
@@ -172,12 +186,12 @@
       <span class="open">App öffnen</span>
     </a>
 
-    <a class="tile" style="--tile-glow:#69db7c" href="https://2rd7c2w7yy-gif.github.io/TTDashboard/" target="_blank" rel="noopener">
-      <div class="emoji">🏓</div>
-      <h2>TTDashboard</h2>
-      <p class="desc">Tischtennis-Dashboard der DJK Käfertal/Vogelstang – Saison 2026/27, Rangliste und Spieltage.</p>
+    <a class="tile" style="--tile-glow:#ffa94d" href="https://2rd7c2w7yy-gif.github.io/Rezeptbibliothek/" target="_blank" rel="noopener">
+      <div class="emoji">🍳</div>
+      <h2>Rezeptbibliothek</h2>
+      <p class="desc">Maltes Kook Kist – deine Rezeptbibliothek: Rezepte sammeln, speichern und wiederfinden.</p>
       <div class="meta">
-        <span class="badge lang">TypeScript · React</span>
+        <span class="badge lang">Swift · SwiftUI</span>
         <span class="badge">GitHub Pages</span>
       </div>
       <span class="open">App öffnen</span>
@@ -194,12 +208,31 @@
       <span class="open">App öffnen</span>
     </a>
 
-    <a class="tile" style="--tile-glow:#ffa94d" href="https://2rd7c2w7yy-gif.github.io/Rezeptbibliothek/" target="_blank" rel="noopener">
-      <div class="emoji">🍳</div>
-      <h2>Rezeptbibliothek</h2>
-      <p class="desc">Maltes Kook Kist – deine Rezeptbibliothek: Rezepte sammeln, speichern und wiederfinden.</p>
+    <a class="tile" style="--tile-glow:#f7b731" href="https://2rd7c2w7yy-gif.github.io/Fotobox/" target="_blank" rel="noopener">
+      <div class="emoji">🎉</div>
+      <h2>Fotobox</h2>
+      <p class="desc">Party-Fotobox als Webapp – Fotos aufnehmen, Galerie ansehen und Bilder teilen, direkt im Browser.</p>
       <div class="meta">
-        <span class="badge lang">Swift · SwiftUI</span>
+        <span class="badge lang">JavaScript</span>
+        <span class="badge">GitHub Pages</span>
+      </div>
+      <span class="open">App öffnen</span>
+    </a>
+
+  </div>
+
+  <div class="section wip">
+    <span>🚧 Work in Progress</span>
+    <span class="pill">WIP</span>
+  </div>
+  <div class="grid">
+
+    <a class="tile" style="--tile-glow:#69db7c" href="https://2rd7c2w7yy-gif.github.io/TTDashboard/" target="_blank" rel="noopener">
+      <div class="emoji">🏓</div>
+      <h2>TTDashboard</h2>
+      <p class="desc">Tischtennis-Dashboard der DJK Käfertal/Vogelstang – Saison 2026/27, Rangliste und Spieltage.</p>
+      <div class="meta">
+        <span class="badge lang">TypeScript · React</span>
         <span class="badge">GitHub Pages</span>
       </div>
       <span class="open">App öffnen</span>
