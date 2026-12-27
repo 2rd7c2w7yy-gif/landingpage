@@ -1,0 +1,2225 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TT-Coach" />
+  <meta name="theme-color" content="#070b14" />
+  <title>TT-Coach Tracker</title>
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --bg-panel: #111827;
+      --bg-card: #1e293b;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-sky: #38bdf8;
+      --accent-rose: #f43f5e;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overscroll-behavior: none;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+    }
+
+    /* TOP HUD */
+    .hud-header {
+      background: rgba(17, 24, 39, 0.96);
+      border-bottom: 1px solid var(--border);
+      padding: max(8px, env(safe-area-inset-top)) 12px 10px 12px;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .hud-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent-sky), var(--accent-green));
+      color: #070b14;
+      font-weight: 900;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+    .status-dot.live { background: var(--accent-green); animation: pulse 1.4s infinite; }
+    .status-dot.demo { background: var(--accent-sky); animation: pulse 1.4s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .streak-pill {
+      font-size: 11px;
+      font-weight: 800;
+      color: #c084fc;
+      background: rgba(192, 132, 252, 0.14);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* MACHINE SIDE QUICK TOGGLE */
+    .machine-side-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      max-width: 760px;
+      margin: 0 auto 8px auto;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 6px;
+    }
+
+    .machine-side-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      padding-left: 4px;
+      white-space: nowrap;
+    }
+
+    .machine-side-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      flex: 1;
+      max-width: 240px;
+    }
+
+    .side-toggle-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .side-toggle-btn.active {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: var(--accent-amber);
+      color: #fcd34d;
+    }
+
+    /* 3 STAT CARDS */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 6px 8px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .kpi-card.amber { border-color: rgba(245, 158, 11, 0.4); }
+    .kpi-card.green { border-color: rgba(16, 185, 129, 0.4); }
+    .kpi-card.sky   { border-color: rgba(56, 189, 248, 0.4); }
+
+    .kpi-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 1px;
+    }
+    .kpi-card.amber .kpi-label { color: var(--accent-amber); }
+    .kpi-card.green .kpi-label { color: var(--accent-green); }
+    .kpi-card.sky   .kpi-label { color: var(--accent-sky); }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* VIEWPORT STAGE */
+    .stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: #000;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #cameraVideo, #overlayCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #cameraVideo {
+      object-fit: cover;
+    }
+
+    .hidden { display: none !important; }
+
+    /* SCANNING OVERLAY */
+    .scan-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 11, 20, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 25;
+      pointer-events: none;
+    }
+    .scan-ring {
+      width: 56px;
+      height: 56px;
+      border: 4px solid rgba(56, 189, 248, 0.25);
+      border-top-color: var(--accent-sky);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-bottom: 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .scan-label {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--accent-sky);
+      color: var(--accent-sky);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    /* START CARD OVERLAY */
+    .start-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 11, 20, 0.88);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 15;
+    }
+    .start-card {
+      width: 100%;
+      max-width: 350px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+    .start-card h2 {
+      margin: 0 0 8px 0;
+      font-size: 20px;
+      font-weight: 900;
+    }
+    .start-card p {
+      margin: 0 0 18px 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--accent-green);
+      color: #052e16;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .btn-secondary {
+      width: 100%;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent-sky);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .error-msg {
+      margin-top: 12px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(244, 63, 94, 0.15);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      color: #fda4af;
+      font-size: 12px;
+    }
+
+    /* EDIT BANNER & TOAST */
+    .edit-banner {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent-amber);
+      color: #070b14;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 20;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+    .edit-banner button {
+      background: #070b14;
+      color: var(--accent-amber);
+      border: none;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 30;
+      white-space: nowrap;
+      max-width: 92%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    /* BOTTOM CONTROL DOCK */
+    .control-dock {
+      background: rgba(17, 24, 39, 0.98);
+      border-top: 1px solid var(--border);
+      padding: 8px 10px max(10px, env(safe-area-inset-bottom)) 10px;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+    .dock-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .dock-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 8px 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: #e2e8f0;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .dock-btn:active { transform: scale(0.95); }
+    .dock-btn svg { width: 20px; height: 20px; }
+
+    .dock-btn.primary {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+      color: #052e16;
+      font-weight: 800;
+    }
+    .dock-btn.danger {
+      background: var(--accent-rose);
+      border-color: var(--accent-rose);
+      color: #fff;
+      font-weight: 800;
+    }
+    .dock-btn.magic {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(16, 185, 129, 0.22));
+      border-color: var(--accent-sky);
+      color: var(--accent-sky);
+      font-weight: 800;
+    }
+    .dock-btn.active {
+      background: var(--accent-amber);
+      border-color: var(--accent-amber);
+      color: #070b14;
+      font-weight: 800;
+    }
+
+    /* MODALS / SLIDE-UP SHEETS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 40;
+    }
+    .modal-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-height: 86dvh;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      border-radius: 22px 22px 0 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.65);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .modal-header h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .modal-close {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      padding-bottom: max(20px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .setting-group label.group-title {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .seg-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .seg-row.cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+    .seg-btn {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .seg-btn.selected {
+      border-color: var(--accent-sky);
+      background: rgba(56, 189, 248, 0.16);
+      color: #fff;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .slider-val {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent-sky);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      background: #334155;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-sky);
+      border: 2px solid #070b14;
+      cursor: pointer;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent-green);
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .history-item .hist-time { color: var(--text-muted); }
+    .history-item .hist-stats { font-weight: 800; }
+    .history-item .hist-empty { color: var(--text-muted); font-size: 13px; }
+    .history-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HUD -->
+    <header class="hud-header">
+      <div class="hud-top-row">
+        <div class="brand">
+          <div class="brand-logo">TT</div>
+          <span class="brand-title">TT-Coach Tracker</span>
+          <span class="status-pill">
+            <span id="statusDot" class="status-dot"></span>
+            <span id="statusText">Bereit</span>
+          </span>
+        </div>
+        <span id="streakPill" class="streak-pill">Serie: 0</span>
+      </div>
+
+      <!-- Schnell-Umschalter Ballmaschine Links / Rechts -->
+      <div class="machine-side-bar">
+        <span class="machine-side-label">Ballmaschine:</span>
+        <div class="machine-side-pills">
+          <button id="btnQuickLeft" class="side-toggle-btn" data-quick-side="left">◀ Links</button>
+          <button id="btnQuickRight" class="side-toggle-btn" data-quick-side="right">Rechts ▶</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card amber">
+          <div class="kpi-label">Auswürfe</div>
+          <div id="kpiLaunched" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">Treffer</div>
+          <div id="kpiHits" class="kpi-value" style="color: var(--accent-green);">0</div>
+        </div>
+        <div class="kpi-card sky">
+          <div class="kpi-label">Quote</div>
+          <div id="kpiRate" class="kpi-value" style="color: var(--accent-sky);">0%</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN VIEWPORT -->
+    <main id="stage" class="stage">
+      <video id="cameraVideo" class="hidden" playsinline autoplay muted></video>
+      <canvas id="overlayCanvas"></canvas>
+      <!-- Hidden CV canvases -->
+      <canvas id="procCanvas" class="hidden"></canvas>
+      <canvas id="tableDetectCanvas" class="hidden"></canvas>
+
+      <!-- Auto-Tisch Scanning Feedback -->
+      <div id="scanOverlay" class="scan-overlay hidden">
+        <div class="scan-ring"></div>
+        <div class="scan-label">Suche Tisch-Polygon…</div>
+      </div>
+
+      <!-- Start Overlay -->
+      <div id="startOverlay" class="start-overlay">
+        <div class="start-card">
+          <h2>Training starten</h2>
+          <p>
+            Richte dein iPhone seitlich auf die Tischtennisplatte aus. Tippe danach auf <strong>Auto-Tisch</strong>, um das Tisch-Polygon automatisch zu erkennen.
+          </p>
+          <button id="btnStartCamera" class="btn-primary">Kamera starten</button>
+          <button id="btnStartDemo" class="btn-secondary">Demo-Modus starten</button>
+          <div id="cameraError" class="error-msg hidden"></div>
+        </div>
+      </div>
+
+      <!-- Edit Banner -->
+      <div id="editBanner" class="edit-banner hidden">
+        <span>4 Ecken oder Maschinen-Zone ziehen</span>
+        <button id="btnDoneEdit">Fertig</button>
+      </div>
+
+      <!-- Toast -->
+      <div id="toast" class="toast hidden"></div>
+    </main>
+
+    <!-- BOTTOM CONTROL DOCK -->
+    <footer class="control-dock">
+      <div class="dock-grid">
+        <!-- Start / Pause -->
+        <button id="btnStartPause" class="dock-btn primary">
+          <svg id="iconPlay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <polygon points="6 4 20 12 6 20 6 4" fill="currentColor"></polygon>
+          </svg>
+          <svg id="iconPause" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <rect x="6" y="4" width="4" height="16" fill="currentColor"></rect>
+            <rect x="14" y="4" width="4" height="16" fill="currentColor"></rect>
+          </svg>
+          <span id="lblStartPause">Start</span>
+        </button>
+
+        <!-- Auto-Tisch -->
+        <button id="btnAutoTable" class="dock-btn magic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 15 9 7 19 7 21 15 5 15"></polygon>
+            <path d="M12 2v2M4.93 4.93l1.41 1.41M2 12h2M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <span>Auto-Tisch</span>
+        </button>
+
+        <!-- Zonen -->
+        <button id="btnZones" class="dock-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="5" cy="6" r="2.2"></circle>
+            <circle cx="19" cy="6" r="2.2"></circle>
+            <circle cx="20" cy="18" r="2.2"></circle>
+            <circle cx="4" cy="18" r="2.2"></circle>
+            <path d="M7.2 6h9.6M19.3 8.2l.5 7.6M17.8 18H6.2M4.7 15.8l.2-7.6"></path>
+          </svg>
+          <span>Zonen</span>
+        </button>
+
+        <!-- Verlauf -->
+        <button id="btnHistory" class="dock-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M12 7v5l3 2"></path>
+          </svg>
+          <span>Verlauf</span>
+        </button>
+
+        <!-- Einstellungen -->
+        <button id="btnSettings" class="dock-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Setup</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL BACKDROP -->
+  <div id="modalBackdrop" class="modal-backdrop hidden"></div>
+
+  <!-- SETTINGS MODAL -->
+  <section id="settingsModal" class="modal-sheet hidden">
+    <div class="modal-header">
+      <h3>Einstellungen</h3>
+      <button class="modal-close" data-close-modal>Schließen</button>
+    </div>
+    <div class="modal-body">
+      <div class="setting-group">
+        <label class="group-title">Modus</label>
+        <div class="seg-row">
+          <button class="seg-btn" data-mode="camera">Kamera (Live)</button>
+          <button class="seg-btn" data-mode="demo">Demo-Modus</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label class="group-title">Tisch-Farbe (für Auto-Tisch)</label>
+        <div class="seg-row cols-3">
+          <button class="seg-btn" data-table-color="blue">Blau</button>
+          <button class="seg-btn" data-table-color="green">Grün</button>
+          <button class="seg-btn" data-table-color="grey">Dunkelgrau</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label class="group-title">Tisch-Zielbereich (Auto-Tisch)</label>
+        <div class="seg-row">
+          <button class="seg-btn" data-table-mode="half">Nur Zielhälfte</button>
+          <button class="seg-btn" data-table-mode="full">Ganze Tischfläche</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label class="group-title">Ball-Farbe</label>
+        <div class="seg-row">
+          <button class="seg-btn" data-ball-color="white">Weiß</button>
+          <button class="seg-btn" data-ball-color="orange">Orange</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label class="group-title">Position der Ballmaschine</label>
+        <div class="seg-row">
+          <button class="seg-btn" data-machine-side="left">Links (→)</button>
+          <button class="seg-btn" data-machine-side="right">Rechts (←)</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="slider-header">
+          <label class="group-title" style="margin:0;">Ball-Empfindlichkeit</label>
+          <span id="valBallSens" class="slider-val">55%</span>
+        </div>
+        <input id="sliderBallSens" type="range" min="15" max="95" value="55" />
+      </div>
+
+      <div class="setting-group">
+        <div class="slider-header">
+          <label class="group-title" style="margin:0;">Tisch-Farbtoleranz</label>
+          <span id="valTableTol" class="slider-val">50%</span>
+        </div>
+        <input id="sliderTableTol" type="range" min="15" max="95" value="50" />
+      </div>
+
+      <label class="toggle-row">
+        <span>Audio-Feedback (Ton bei Treffer/Auswurf)</span>
+        <input id="chkAudio" type="checkbox" checked />
+      </label>
+
+      <label class="toggle-row">
+        <span>Debug-Ansicht (Ball- &amp; Tisch-Pixel)</span>
+        <input id="chkDebug" type="checkbox" />
+      </label>
+    </div>
+  </section>
+
+  <!-- HISTORY MODAL -->
+  <section id="historyModal" class="modal-sheet hidden">
+    <div class="modal-header">
+      <h3>Trainingsverlauf</h3>
+      <button class="modal-close" data-close-modal>Schließen</button>
+    </div>
+    <div class="modal-body">
+      <div class="history-actions">
+        <button id="btnSaveRound" class="btn-primary" style="margin:0; padding:11px;">Runde speichern &amp; Reset</button>
+        <button id="btnResetOnly" class="btn-secondary" style="padding:11px;">Nur Zähler zurücksetzen</button>
+      </div>
+      <div id="historyList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <button id="btnClearHistory" class="modal-close" style="color:#fda4af; border-color:rgba(244,63,94,0.4);">Verlauf komplett löschen</button>
+    </div>
+  </section>
+
+  <script>
+    /**
+     * TT-Coach Tracker — Standalone iPhone Safari Web App
+     * Features: Auto Table Polygon Detection (HSV + BFS + Convex Hull + 4-Corner Fit),
+     * Ray-Casting Point-in-Polygon Bounce Detection, Machine Launch Counter, Demo Mode.
+     */
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 1. STATE & STORAGE
+      // =======================================================================
+      const KEYS = {
+        SETTINGS: 'tt_coach_v2_settings',
+        ZONES: 'tt_coach_v2_zones',
+        HISTORY: 'tt_coach_v2_history'
+      };
+
+      const defaultSettings = {
+        ballColor: 'white',      // 'white' | 'orange'
+        tableColor: 'blue',      // 'blue' | 'green' | 'grey'
+        tableZoneMode: 'half',   // 'half' | 'full'
+        machineSide: 'left',     // 'left' | 'right'
+        ballSensitivity: 55,     // 15..95
+        tableTolerance: 50,      // 15..95
+        audioEnabled: true,
+        debugView: false
+      };
+
+      // Normalized 0..1 coordinates: TL, TR, BR, BL
+      const defaultZones = {
+        machine: { x: 0.05, y: 0.28, w: 0.14, h: 0.22 },
+        tablePoly: [
+          { x: 0.16, y: 0.56 },
+          { x: 0.50, y: 0.56 },
+          { x: 0.50, y: 0.78 },
+          { x: 0.10, y: 0.78 }
+        ]
+      };
+
+      const clone = v => JSON.parse(JSON.stringify(v));
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return clone(fallback);
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(fallback)) return Array.isArray(parsed) ? parsed : clone(fallback);
+          if (parsed && typeof parsed === 'object') return Object.assign(clone(fallback), parsed);
+          return clone(fallback);
+        } catch {
+          return clone(fallback);
+        }
+      }
+      function saveJSON(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      }
+
+      let settings = loadJSON(KEYS.SETTINGS, defaultSettings);
+      let zones = loadJSON(KEYS.ZONES, defaultZones);
+      let historyLog = loadJSON(KEYS.HISTORY, []);
+
+      const stats = {
+        launched: 0,
+        hits: 0,
+        streak: 0,
+        lastLaunchTs: 0,
+        lastHitTs: 0
+      };
+
+      let mode = 'idle';        // 'idle' | 'camera' | 'demo'
+      let isPaused = false;
+      let isEditingZones = false;
+      let cameraStream = null;
+      let rafId = null;
+
+      // CV & Tracking buffers
+      const PROC_W = 240;
+      let procH = 135;
+      let prevLuma = null;
+      let ballTrail = [];       // [{x, y, t}]
+      let currentBall = null;
+      let debugBallPts = [];
+      let debugTablePts = [];   // Cyan pixels from Auto-Tisch or live table preview
+      let ripples = [];         // Animated canvas markers: {x, y, text, color, t}
+
+      // Reused per-frame grid buffers (no allocation in the hot loop)
+      const COLS = 18, ROWS = 12, NCELLS = COLS * ROWS;
+      const cellCounts = new Uint16Array(NCELLS);
+      const cellSumX = new Float32Array(NCELLS);
+      const cellSumY = new Float32Array(NCELLS);
+
+      // Canvas CSS size (backing store is scaled by devicePixelRatio)
+      let cssW = 1, cssH = 1;
+
+      // =======================================================================
+      // 2. DOM ELEMENTS (all cached once)
+      // =======================================================================
+      const $ = id => document.getElementById(id);
+
+      const stage = $('stage');
+      const videoEl = $('cameraVideo');
+      const overlayCanvas = $('overlayCanvas');
+      const ctx = overlayCanvas.getContext('2d');
+      const procCanvas = $('procCanvas');
+      const procCtx = procCanvas.getContext('2d', { willReadFrequently: true });
+      const tableDetectCanvas = $('tableDetectCanvas');
+      const tdCtx = tableDetectCanvas.getContext('2d', { willReadFrequently: true });
+
+      const startOverlay = $('startOverlay');
+      const cameraError = $('cameraError');
+      const scanOverlay = $('scanOverlay');
+      const editBanner = $('editBanner');
+      const toastEl = $('toast');
+
+      const statusDot = $('statusDot');
+      const statusText = $('statusText');
+      const streakPill = $('streakPill');
+      const kpiLaunched = $('kpiLaunched');
+      const kpiHits = $('kpiHits');
+      const kpiRate = $('kpiRate');
+
+      const btnStartCamera = $('btnStartCamera');
+      const btnStartDemo = $('btnStartDemo');
+      const btnStartPause = $('btnStartPause');
+      const iconPlay = $('iconPlay');
+      const iconPause = $('iconPause');
+      const lblStartPause = $('lblStartPause');
+      const btnAutoTable = $('btnAutoTable');
+      const btnZones = $('btnZones');
+      const btnDoneEdit = $('btnDoneEdit');
+      const btnHistory = $('btnHistory');
+      const btnSettings = $('btnSettings');
+
+      const modalBackdrop = $('modalBackdrop');
+      const settingsModal = $('settingsModal');
+      const historyModal = $('historyModal');
+      const historyList = $('historyList');
+
+      const sliderBallSens = $('sliderBallSens');
+      const valBallSens = $('valBallSens');
+      const sliderTableTol = $('sliderTableTol');
+      const valTableTol = $('valTableTol');
+      const chkAudio = $('chkAudio');
+      const chkDebug = $('chkDebug');
+
+      // =======================================================================
+      // 3. AUDIO (Web Audio API Synth)
+      // =======================================================================
+      let audioCtx = null;
+      function unlockAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playTone(type) {
+        if (!settings.audioEnabled || !audioCtx) return;
+        try {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          if (type === 'launch') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(240, now);
+            osc.frequency.exponentialRampToValueAtTime(160, now + 0.08);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.start(now);
+            osc.stop(now + 0.09);
+          } else if (type === 'hit') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(640, now);
+            osc.frequency.setValueAtTime(960, now + 0.05);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.start(now);
+            osc.stop(now + 0.23);
+          } else if (type === 'scan') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.start(now);
+            osc.stop(now + 0.17);
+          }
+        } catch {}
+      }
+
+      // =======================================================================
+      // 4. UI HELPERS
+      // =======================================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600);
+      }
+
+      const computeRate = () =>
+        stats.launched > 0 ? Math.min(100, Math.round((stats.hits / stats.launched) * 100)) : 0;
+
+      function updateHUD() {
+        kpiLaunched.textContent = stats.launched;
+        kpiHits.textContent = stats.hits;
+        kpiRate.textContent = computeRate() + '%';
+        streakPill.textContent = 'Serie: ' + stats.streak;
+      }
+
+      function updateStatusUI() {
+        statusDot.className = 'status-dot';
+        if (mode === 'camera') {
+          statusDot.classList.add('live');
+          statusText.textContent = isPaused ? 'Pausiert' : 'Kamera';
+        } else if (mode === 'demo') {
+          statusDot.classList.add('demo');
+          statusText.textContent = isPaused ? 'Demo (Pause)' : 'Demo';
+        } else {
+          statusText.textContent = 'Bereit';
+        }
+
+        const running = mode !== 'idle' && !isPaused;
+        iconPlay.classList.toggle('hidden', running);
+        iconPause.classList.toggle('hidden', !running);
+        lblStartPause.textContent = running ? 'Pause' : 'Start';
+        btnStartPause.classList.toggle('primary', !running);
+        btnStartPause.classList.toggle('danger', running);
+      }
+
+      function addRipple(nx, ny, text, color) {
+        ripples.push({ x: nx, y: ny, text, color, t: performance.now() });
+      }
+
+      // =======================================================================
+      // 5. GEOMETRY HELPERS (Ray-Casting Point-in-Polygon & HSV)
+      // =======================================================================
+      function pointInPolygon(px, py, poly) {
+        let inside = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          const xi = poly[i].x, yi = poly[i].y;
+          const xj = poly[j].x, yj = poly[j].y;
+          const intersect = ((yi > py) !== (yj > py)) &&
+            (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-9) + xi);
+          if (intersect) inside = !inside;
+        }
+        return inside;
+      }
+
+      function pointInRect(px, py, r) {
+        return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
+      }
+
+      function rgbToHsv(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        const d = max - min;
+        let h = 0;
+        if (d !== 0) {
+          if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+          else if (max === g) h = ((b - r) / d + 2) * 60;
+          else h = ((r - g) / d + 4) * 60;
+        }
+        const s = max === 0 ? 0 : d / max;
+        return { h, s, v: max };
+      }
+
+      function matchesTableColor(r, g, b) {
+        const { h, s, v } = rgbToHsv(r, g, b);
+        const tol = (settings.tableTolerance - 50) / 100; // -0.35 .. +0.45
+
+        if (settings.tableColor === 'blue') {
+          const hMin = 185 - tol * 35;
+          const hMax = 242 + tol * 35;
+          const sMin = Math.max(0.12, 0.28 - tol * 0.22);
+          const vMin = Math.max(0.10, 0.22 - tol * 0.18);
+          return h >= hMin && h <= hMax && s >= sMin && v >= vMin && v <= 0.96;
+        }
+        if (settings.tableColor === 'green') {
+          const hMin = 95 - tol * 30;
+          const hMax = 168 + tol * 30;
+          const sMin = Math.max(0.12, 0.24 - tol * 0.20);
+          const vMin = Math.max(0.10, 0.18 - tol * 0.15);
+          return h >= hMin && h <= hMax && s >= sMin && v >= vMin && v <= 0.92;
+        }
+        // Dark grey table
+        const sMax = Math.min(0.32, 0.18 + tol * 0.18);
+        const vMin = Math.max(0.08, 0.15 - tol * 0.10);
+        const vMax = Math.min(0.68, 0.52 + tol * 0.18);
+        return s <= sMax && v >= vMin && v <= vMax;
+      }
+
+      // =======================================================================
+      // 6. AUTOMATIC TABLE POLYGON DETECTION ("Auto-Tisch")
+      //    HSV Segmentation -> BFS Largest Blob -> Convex Hull -> 4-Corner Quad
+      // =======================================================================
+      function computeConvexHull(points) {
+        if (points.length <= 3) return points;
+        const pts = points.slice().sort((a, b) => a.x === b.x ? a.y - b.y : a.x - b.x);
+        const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+
+        const lower = [];
+        for (const p of pts) {
+          while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) {
+            lower.pop();
+          }
+          lower.push(p);
+        }
+        const upper = [];
+        for (let i = pts.length - 1; i >= 0; i--) {
+          const p = pts[i];
+          while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) {
+            upper.pop();
+          }
+          upper.push(p);
+        }
+        upper.pop();
+        lower.pop();
+        return lower.concat(upper);
+      }
+
+      function fitFourCornerQuad(hull) {
+        if (hull.length < 4) return null;
+
+        // First find extreme corner projections (TL, TR, BR, BL)
+        let tl = hull[0], tr = hull[0], br = hull[0], bl = hull[0];
+        let minSum = Infinity, maxSum = -Infinity, minDiff = Infinity, maxDiff = -Infinity;
+
+        for (const p of hull) {
+          const sum = p.x + p.y;
+          const diff = p.x - p.y;
+          if (sum < minSum) { minSum = sum; tl = p; }
+          if (sum > maxSum) { maxSum = sum; br = p; }
+          if (diff > maxDiff) { maxDiff = diff; tr = p; }
+          if (diff < minDiff) { minDiff = diff; bl = p; }
+        }
+
+        // Refine by maximizing quadrilateral area if hull is small enough (<= 36 vertices)
+        let bestQuad = [tl, tr, br, bl];
+        if (hull.length <= 36) {
+          const area2 = (a, b, c, d) => Math.abs(
+            (a.x * b.y - a.y * b.x) +
+            (b.x * c.y - b.y * c.x) +
+            (c.x * d.y - c.y * d.x) +
+            (d.x * a.y - d.y * a.x)
+          );
+          let maxA = area2(tl, tr, br, bl);
+          const n = hull.length;
+          for (let i = 0; i < n; i++) {
+            for (let j = i + 1; j < n; j++) {
+              for (let k = j + 1; k < n; k++) {
+                for (let l = k + 1; l < n; l++) {
+                  const a = area2(hull[i], hull[j], hull[k], hull[l]);
+                  if (a > maxA) {
+                    maxA = a;
+                    bestQuad = [hull[i], hull[j], hull[k], hull[l]];
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // Sort into consistent order: TL, TR, BR, BL
+        const cx = bestQuad.reduce((s, p) => s + p.x, 0) / 4;
+        const cy = bestQuad.reduce((s, p) => s + p.y, 0) / 4;
+        bestQuad.sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx));
+
+        // Rotate array so top-left (smallest x+y) is index 0
+        let startIdx = 0, bestSum = Infinity;
+        for (let i = 0; i < 4; i++) {
+          const s = bestQuad[i].x + bestQuad[i].y;
+          if (s < bestSum) { bestSum = s; startIdx = i; }
+        }
+        return [
+          bestQuad[startIdx],
+          bestQuad[(startIdx + 1) % 4],
+          bestQuad[(startIdx + 2) % 4],
+          bestQuad[(startIdx + 3) % 4]
+        ];
+      }
+
+      function runAutoTableDetection() {
+        unlockAudio();
+        if (mode === 'idle') {
+          showToast('Bitte zuerst Kamera oder Demo-Modus starten.');
+          return;
+        }
+
+        scanOverlay.classList.remove('hidden');
+
+        // Give browser 1 frame to paint scanning indicator
+        setTimeout(() => {
+          try {
+            const W = 200;
+            const H = 112;
+            tableDetectCanvas.width = W;
+            tableDetectCanvas.height = H;
+
+            if (mode === 'camera' && videoEl.readyState >= 2) {
+              tdCtx.drawImage(videoEl, 0, 0, W, H);
+            } else {
+              // Render clean demo background without overlays onto detection canvas
+              drawDemoScene(tdCtx, W, H);
+            }
+
+            const img = tdCtx.getImageData(0, 0, W, H).data;
+            const mask = new Uint8Array(W * H);
+            const tempDebugPts = [];
+
+            // Step A: HSV Segmentation
+            for (let y = 0; y < H; y++) {
+              for (let x = 0; x < W; x++) {
+                const p = y * W + x;
+                const idx = p << 2;
+                if (matchesTableColor(img[idx], img[idx + 1], img[idx + 2])) {
+                  mask[p] = 1;
+                }
+              }
+            }
+
+            // Step B: Connected-Component Labeling (BFS) for largest blob
+            const visited = new Uint8Array(W * H);
+            const queue = new Int32Array(W * H);
+            let bestPixels = [];
+
+            for (let i = 0; i < W * H; i++) {
+              if (mask[i] === 1 && !visited[i]) {
+                let head = 0, tail = 0;
+                queue[tail++] = i;
+                visited[i] = 1;
+                const comp = [];
+
+                while (head < tail) {
+                  const curr = queue[head++];
+                  comp.push(curr);
+                  const cx = curr % W;
+                  const cy = (curr / W) | 0;
+
+                  if (cx > 0) { const n = curr - 1; if (mask[n] && !visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+                  if (cx < W - 1) { const n = curr + 1; if (mask[n] && !visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+                  if (cy > 0) { const n = curr - W; if (mask[n] && !visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+                  if (cy < H - 1) { const n = curr + W; if (mask[n] && !visited[n]) { visited[n] = 1; queue[tail++] = n; } }
+                }
+
+                if (comp.length > bestPixels.length) {
+                  bestPixels = comp;
+                }
+              }
+            }
+
+            // Require at least ~1.8% of image area
+            if (bestPixels.length < Math.floor(W * H * 0.018)) {
+              showToast('Kein Tisch erkannt – Tischfarbe oder Toleranz im Setup prüfen.');
+              return;
+            }
+
+            // Extract perimeter points for Convex Hull & sample debug points
+            const perimeter = [];
+            const step = Math.max(1, Math.floor(bestPixels.length / 260));
+            for (let i = 0; i < bestPixels.length; i++) {
+              const p = bestPixels[i];
+              const x = p % W;
+              const y = (p / W) | 0;
+              if (i % step === 0) tempDebugPts.push({ x: x / W, y: y / H });
+
+              const isEdge = x === 0 || x === W - 1 || y === 0 || y === H - 1 ||
+                !mask[p - 1] || !mask[p + 1] || !mask[p - W] || !mask[p + W];
+              if (isEdge) {
+                perimeter.push({ x: x / W, y: y / H });
+              }
+            }
+            debugTablePts = tempDebugPts;
+
+            // Step C & D: Convex Hull -> 4-Corner Quad
+            const hull = computeConvexHull(perimeter);
+            let quad = fitFourCornerQuad(hull);
+            if (!quad) {
+              showToast('Polygon konnte nicht berechnet werden.');
+              return;
+            }
+
+            // Step E: Optional bisect to target half (Machine Side)
+            if (settings.tableZoneMode === 'half') {
+              const topMid = { x: (quad[0].x + quad[1].x) * 0.5, y: (quad[0].y + quad[1].y) * 0.5 };
+              const botMid = { x: (quad[3].x + quad[2].x) * 0.5, y: (quad[3].y + quad[2].y) * 0.5 };
+              if (settings.machineSide === 'left') {
+                quad = [quad[0], topMid, botMid, quad[3]];
+              } else {
+                quad = [topMid, quad[1], quad[2], botMid];
+              }
+            }
+
+            zones.tablePoly = quad;
+            saveJSON(KEYS.ZONES, zones);
+            playTone('scan');
+            showToast(settings.tableZoneMode === 'half'
+              ? 'Tisch-Polygon erkannt (Zielhälfte)!'
+              : 'Tisch-Polygon erkannt (Ganze Platte)!');
+            renderOverlay();
+          } catch (err) {
+            showToast('Auto-Tisch fehlgeschlagen: ' + (err && err.message ? err.message : 'unbekannter Fehler'));
+          } finally {
+            scanOverlay.classList.add('hidden');
+          }
+        }, 120);
+      }
+
+      // =======================================================================
+      // 7. CAMERA & REAL-TIME BALL TRACKING
+      // =======================================================================
+      async function startCamera() {
+        unlockAudio();
+        stopAll();
+        cameraError.classList.add('hidden');
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          cameraError.textContent = 'Kamera benötigt HTTPS. Starte stattdessen den Demo-Modus.';
+          cameraError.classList.remove('hidden');
+          return;
+        }
+
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: 'environment' },
+              width: { ideal: 1280 },
+              height: { ideal: 720 },
+              frameRate: { ideal: 60 }
+            },
+            audio: false
+          });
+          videoEl.srcObject = cameraStream;
+          await videoEl.play();
+          videoEl.classList.remove('hidden');
+          startOverlay.classList.add('hidden');
+          mode = 'camera';
+          isPaused = false;
+          prevLuma = null;
+          ballTrail = [];
+          updateStatusUI();
+          resizeCanvas();
+          loop();
+        } catch (err) {
+          cameraError.textContent = `Kamera nicht verfügbar (${err.name}). Nutze den Demo-Modus.`;
+          cameraError.classList.remove('hidden');
+        }
+      }
+
+      function stopAll() {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        if (cameraStream) {
+          cameraStream.getTracks().forEach(t => t.stop());
+          cameraStream = null;
+        }
+        videoEl.srcObject = null;
+        videoEl.classList.add('hidden');
+        mode = 'idle';
+        isPaused = false;
+        prevLuma = null;
+        ballTrail = [];
+        currentBall = null;
+        updateStatusUI();
+      }
+
+      function analyzeCameraFrame(now) {
+        if (videoEl.readyState < 2) return;
+        const vw = videoEl.videoWidth || 640;
+        const vh = videoEl.videoHeight || 360;
+        procH = Math.max(80, Math.round(PROC_W * (vh / vw)));
+        if (procCanvas.width !== PROC_W || procCanvas.height !== procH) {
+          procCanvas.width = PROC_W;
+          procCanvas.height = procH;
+          prevLuma = null;
+        }
+
+        procCtx.drawImage(videoEl, 0, 0, PROC_W, procH);
+        const data = procCtx.getImageData(0, 0, PROC_W, procH).data;
+        const total = PROC_W * procH;
+
+        if (!prevLuma || prevLuma.length !== total) {
+          prevLuma = new Uint8Array(total);
+          for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+            prevLuma[p] = (data[i] * 77 + data[i + 1] * 150 + data[i + 2] * 29) >> 8;
+          }
+          return;
+        }
+
+        // Hoist settings to locals for the hot loop
+        const sens = settings.ballSensitivity;
+        const motionThresh = Math.round(50 - sens * 0.36);
+        const whiteVMin = 0.88 - sens * 0.003;
+        const whiteSMax = 0.16 + sens * 0.0022;
+        const isWhite = settings.ballColor === 'white';
+        const debug = settings.debugView;
+
+        cellCounts.fill(0);
+        cellSumX.fill(0);
+        cellSumY.fill(0);
+        if (debug) debugBallPts.length = 0;
+
+        for (let y = 0; y < procH; y += 2) {
+          const row = y * PROC_W;
+          const gy = Math.min(ROWS - 1, (y * ROWS / procH) | 0);
+          for (let x = 0; x < PROC_W; x += 2) {
+            const p = row + x;
+            const idx = p << 2;
+            const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+            const luma = (r * 77 + g * 150 + b * 29) >> 8;
+            const diff = luma - prevLuma[p];
+            prevLuma[p] = luma;
+
+            if (diff < motionThresh && diff > -motionThresh) continue;
+
+            // Inline HSV match (no object allocation per pixel)
+            const rr = r / 255, gg = g / 255, bb = b / 255;
+            const mx = rr > gg ? (rr > bb ? rr : bb) : (gg > bb ? gg : bb);
+            const mn = rr < gg ? (rr < bb ? rr : bb) : (gg < bb ? gg : bb);
+            const d = mx - mn;
+            let match;
+            if (isWhite) {
+              const s = mx === 0 ? 0 : d / mx;
+              match = mx >= whiteVMin && s <= whiteSMax;
+            } else {
+              let h = 0;
+              if (d !== 0) {
+                if (mx === rr) h = ((gg - bb) / d + (gg < bb ? 6 : 0)) * 60;
+                else if (mx === gg) h = ((bb - rr) / d + 2) * 60;
+                else h = ((rr - gg) / d + 4) * 60;
+              }
+              const s = mx === 0 ? 0 : d / mx;
+              match = h >= 12 && h <= 45 && s >= 0.45 && mx >= 0.45;
+            }
+
+            if (match) {
+              const gx = Math.min(COLS - 1, (x * COLS / PROC_W) | 0);
+              const ci = gy * COLS + gx;
+              cellCounts[ci]++;
+              cellSumX[ci] += x;
+              cellSumY[ci] += y;
+              if (debug && debugBallPts.length < 180) {
+                debugBallPts.push({ x: x / PROC_W, y: y / procH });
+              }
+            }
+          }
+        }
+
+        let bestC = 0, bestI = -1;
+        for (let i = 0; i < NCELLS; i++) {
+          const c = cellCounts[i];
+          if (c >= 3 && c <= 75 && c > bestC) {
+            bestC = c;
+            bestI = i;
+          }
+        }
+
+        if (bestI !== -1) {
+          processBall((cellSumX[bestI] / bestC) / PROC_W, (cellSumY[bestI] / bestC) / procH, now);
+        } else if (ballTrail.length > 0 && now - ballTrail[ballTrail.length - 1].t > 260) {
+          ballTrail = [];
+          currentBall = null;
+        }
+      }
+
+      // =======================================================================
+      // 8. SHARED BALL LAUNCH & BOUNCE (POINT-IN-POLYGON) LOGIC
+      // =======================================================================
+      function processBall(nx, ny, now) {
+        currentBall = { x: nx, y: ny, t: now };
+        ballTrail.push(currentBall);
+        if (ballTrail.length > 14) ballTrail.shift();
+        if (ballTrail.length < 3) return;
+
+        const p0 = ballTrail[ballTrail.length - 3];
+        const p1 = ballTrail[ballTrail.length - 2];
+        const p2 = ballTrail[ballTrail.length - 1];
+        const dt1 = Math.max(1, p1.t - p0.t);
+        const dt2 = Math.max(1, p2.t - p1.t);
+        if (dt1 > 180 || dt2 > 180) return;
+
+        const vx = (p2.x - p0.x) / ((dt1 + dt2) / 1000);
+        const vy1 = (p1.y - p0.y) / (dt1 / 1000);
+        const vy2 = (p2.y - p1.y) / (dt2 / 1000);
+
+        const launchDir = settings.machineSide === 'left' ? 1 : -1;
+        const returnDir = -launchDir;
+
+        // 1) Machine Launch
+        if (now - stats.lastLaunchTs > 420) {
+          if (pointInRect(nx, ny, zones.machine) && (vx * launchDir) > 0.16) {
+            stats.launched++;
+            stats.lastLaunchTs = now;
+            updateHUD();
+            playTone('launch');
+            addRipple(nx, ny, 'AUSWURF', '#f59e0b');
+          }
+        }
+
+        // 2) Valid Table Hit (V-curve bounce strictly inside 4-point tablePoly)
+        if (now - stats.lastHitTs > 480) {
+          const isBounceV = vy1 > 0.08 && vy2 < -0.04;
+          if (isBounceV && (vx * returnDir) > 0.10 && pointInPolygon(p1.x, p1.y, zones.tablePoly)) {
+            stats.hits++;
+            stats.streak++;
+            stats.lastHitTs = now;
+            updateHUD();
+            playTone('hit');
+            addRipple(p1.x, p1.y, 'TREFFER!', '#10b981');
+          }
+        }
+      }
+
+      // =======================================================================
+      // 9. REALISTIC PERSPECTIVE DEMO MODE
+      // =======================================================================
+      const demo = {
+        phase: 'wait',
+        nextTs: 0,
+        ball: { x: 0, y: 0, vx: 0, vy: 0 },
+        willHit: true,
+        bounced: false
+      };
+
+      const TABLE_FILLS = { blue: '#0284c7', green: '#15803d', grey: '#475569' };
+
+      // Demo background gradient is cached per canvas/size (avoids per-frame allocation)
+      function demoBgGradient(c, w, h) {
+        const cv = c.canvas;
+        if (cv._bgW !== w || cv._bgH !== h || !cv._bgGrad) {
+          const g = c.createLinearGradient(0, 0, 0, h);
+          g.addColorStop(0, '#0b1120');
+          g.addColorStop(0.55, '#1e293b');
+          g.addColorStop(1, '#090d16');
+          cv._bgGrad = g;
+          cv._bgW = w;
+          cv._bgH = h;
+        }
+        return cv._bgGrad;
+      }
+
+      function startDemo() {
+        unlockAudio();
+        stopAll();
+        startOverlay.classList.add('hidden');
+        mode = 'demo';
+        isPaused = false;
+        demo.phase = 'wait';
+        demo.nextTs = performance.now() + 450;
+        updateStatusUI();
+        resizeCanvas();
+        loop();
+      }
+
+      function drawDemoScene(c, w, h) {
+        c.fillStyle = demoBgGradient(c, w, h);
+        c.fillRect(0, 0, w, h);
+
+        // Perspective trapezoid table coordinates
+        const tl = { x: w * 0.18, y: h * 0.55 };
+        const tr = { x: w * 0.82, y: h * 0.55 };
+        const br = { x: w * 0.92, y: h * 0.80 };
+        const bl = { x: w * 0.08, y: h * 0.80 };
+
+        // Black catch net behind machine side
+        const fromLeft = settings.machineSide === 'left';
+        c.fillStyle = '#0f172a';
+        c.strokeStyle = '#334155';
+        c.lineWidth = 2;
+        const netX = fromLeft ? w * 0.03 : w * 0.81;
+        c.fillRect(netX, h * 0.16, w * 0.16, h * 0.44);
+        c.strokeRect(netX, h * 0.16, w * 0.16, h * 0.44);
+
+        // Table legs
+        c.strokeStyle = '#475569';
+        c.lineWidth = Math.max(3, w * 0.008);
+        c.beginPath();
+        c.moveTo(bl.x + w * 0.06, bl.y); c.lineTo(bl.x + w * 0.06, h * 0.96);
+        c.moveTo(br.x - w * 0.06, br.y); c.lineTo(br.x - w * 0.06, h * 0.96);
+        c.stroke();
+
+        // Table surface (matches selected tableColor so Auto-Tisch works on all 3!)
+        c.fillStyle = TABLE_FILLS[settings.tableColor] || TABLE_FILLS.blue;
+        c.beginPath();
+        c.moveTo(tl.x, tl.y);
+        c.lineTo(tr.x, tr.y);
+        c.lineTo(br.x, br.y);
+        c.lineTo(bl.x, bl.y);
+        c.closePath();
+        c.fill();
+
+        // White boundary lines
+        c.strokeStyle = '#f8fafc';
+        c.lineWidth = Math.max(1.5, w * 0.003);
+        c.stroke();
+
+        // Center net
+        const midTopX = (tl.x + tr.x) * 0.5;
+        const midBotX = (bl.x + br.x) * 0.5;
+        c.strokeStyle = 'rgba(248, 250, 252, 0.85)';
+        c.lineWidth = Math.max(2, w * 0.004);
+        c.beginPath();
+        c.moveTo(midTopX, tl.y - h * 0.06);
+        c.lineTo(midBotX, bl.y - h * 0.05);
+        c.stroke();
+
+        // Ball machine
+        const mx = (zones.machine.x + zones.machine.w * 0.5) * w;
+        const my = (zones.machine.y + zones.machine.h * 0.5) * h;
+        c.fillStyle = '#334155';
+        c.strokeStyle = '#94a3b8';
+        c.lineWidth = 2;
+        c.beginPath();
+        c.roundRect(mx - w * 0.035, my - h * 0.05, w * 0.07, h * 0.10, 6);
+        c.fill();
+        c.stroke();
+      }
+
+      function stepDemo(now, dt) {
+        const fromLeft = settings.machineSide === 'left';
+        const dir = fromLeft ? 1 : -1;
+        const g = 1.65;
+
+        if (demo.phase === 'wait') {
+          currentBall = null;
+          if (now >= demo.nextTs) {
+            demo.ball.x = zones.machine.x + zones.machine.w * 0.5;
+            demo.ball.y = zones.machine.y + zones.machine.h * 0.5;
+            demo.ball.vx = dir * (0.65 + Math.random() * 0.14);
+            demo.ball.vy = -0.26 - Math.random() * 0.12;
+            demo.phase = 'launch';
+            ballTrail = [];
+          }
+          return;
+        }
+
+        demo.ball.vy += g * dt;
+        demo.ball.x += demo.ball.vx * dt;
+        demo.ball.y += demo.ball.vy * dt;
+        processBall(demo.ball.x, demo.ball.y, now);
+
+        if (demo.phase === 'launch') {
+          const done = fromLeft ? demo.ball.x > 0.90 : demo.ball.x < 0.10;
+          if (done || demo.ball.y > 0.88) {
+            demo.willHit = Math.random() < 0.75;
+            demo.bounced = false;
+            demo.phase = 'return';
+            demo.ball.x = fromLeft ? 0.88 : 0.12;
+            demo.ball.y = 0.44 + Math.random() * 0.10;
+            demo.ball.vx = -dir * (0.58 + Math.random() * 0.16);
+            demo.ball.vy = demo.willHit ? (-0.34 - Math.random() * 0.08) : -0.68;
+            ballTrail = [];
+            if (!demo.willHit) {
+              stats.streak = 0;
+              updateHUD();
+            }
+          }
+        } else if (demo.phase === 'return') {
+          // Bounce inside table polygon vertical band
+          const avgY = (zones.tablePoly[0].y + zones.tablePoly[2].y) * 0.52;
+          if (demo.willHit && !demo.bounced && demo.ball.y >= avgY && demo.ball.vy > 0) {
+            demo.ball.y = avgY;
+            demo.ball.vy = -Math.abs(demo.ball.vy) * 0.68;
+            demo.bounced = true;
+          }
+          if (demo.ball.x < 0.02 || demo.ball.x > 0.98 || demo.ball.y > 0.96) {
+            demo.phase = 'wait';
+            demo.nextTs = now + 520;
+          }
+        }
+      }
+
+      // =======================================================================
+      // 10. OVERLAY RENDERING (all coordinates in CSS pixels)
+      // =======================================================================
+      function renderOverlay() {
+        const w = cssW;
+        const h = cssH;
+        ctx.clearRect(0, 0, w, h);
+
+        if (mode === 'demo') {
+          drawDemoScene(ctx, w, h);
+        }
+
+        // Debug pixels (Cyan for detected table, Yellow for ball motion)
+        if (settings.debugView) {
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
+          for (let i = 0; i < debugTablePts.length; i++) {
+            const pt = debugTablePts[i];
+            ctx.fillRect(pt.x * w - 2, pt.y * h - 2, 4, 4);
+          }
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.85)';
+          for (let i = 0; i < debugBallPts.length; i++) {
+            const pt = debugBallPts[i];
+            ctx.fillRect(pt.x * w - 2, pt.y * h - 2, 4, 4);
+          }
+        }
+
+        // 1) Orange Machine Zone
+        const m = zones.machine;
+        const fromLeft = settings.machineSide === 'left';
+        ctx.save();
+        ctx.fillStyle = isEditingZones ? 'rgba(245, 158, 11, 0.24)' : 'rgba(245, 158, 11, 0.10)';
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = isEditingZones ? 3 : 2;
+        ctx.setLineDash(isEditingZones ? [] : [6, 5]);
+        ctx.beginPath();
+        ctx.roundRect(m.x * w, m.y * h, m.w * w, m.h * h, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.setLineDash([]);
+        drawBadge(ctx, fromLeft ? 'Maschine →' : '← Maschine', m.x * w, Math.max(4, m.y * h - 20), '#f59e0b');
+        // Launch direction arrow inside/next to machine zone
+        const mMidY = (m.y + m.h * 0.5) * h;
+        const mStartX = fromLeft ? (m.x + m.w * 0.35) * w : (m.x + m.w * 0.65) * w;
+        const mEndX = fromLeft ? (m.x + m.w + 0.05) * w : (m.x - 0.05) * w;
+        drawArrow(ctx, mStartX, mMidY, mEndX, mMidY, '#f59e0b', 2.5);
+        if (isEditingZones) {
+          drawHandle(ctx, (m.x + m.w) * w, (m.y + m.h) * h, '#f59e0b');
+        }
+        ctx.restore();
+
+        // 2) Green 4-Point Table Polygon
+        const poly = zones.tablePoly;
+        ctx.save();
+        ctx.fillStyle = isEditingZones ? 'rgba(16, 185, 129, 0.25)' : 'rgba(16, 185, 129, 0.12)';
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = isEditingZones ? 3 : 2.5;
+        ctx.beginPath();
+        ctx.moveTo(poly[0].x * w, poly[0].y * h);
+        for (let i = 1; i < poly.length; i++) {
+          ctx.lineTo(poly[i].x * w, poly[i].y * h);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        drawBadge(ctx, fromLeft ? '← Ziel-Polygon' : 'Ziel-Polygon →', poly[0].x * w, Math.max(4, poly[0].y * h - 22), '#10b981');
+
+        // Expected return direction arrow above table polygon center
+        const polyCx = (poly[0].x + poly[1].x + poly[2].x + poly[3].x) * 0.25 * w;
+        const polyTopY = Math.min(poly[0].y, poly[1].y) * h - 10;
+        const retSpan = Math.min(44, w * 0.09);
+        drawArrow(
+          ctx,
+          fromLeft ? polyCx + retSpan * 0.5 : polyCx - retSpan * 0.5,
+          Math.max(16, polyTopY),
+          fromLeft ? polyCx - retSpan * 0.5 : polyCx + retSpan * 0.5,
+          Math.max(16, polyTopY),
+          '#10b981',
+          2.2
+        );
+
+        if (isEditingZones) {
+          for (let i = 0; i < poly.length; i++) {
+            drawHandle(ctx, poly[i].x * w, poly[i].y * h, '#10b981');
+          }
+        }
+        ctx.restore();
+
+        // 3) Ball Trajectory Tail
+        if (ballTrail.length > 1) {
+          const trailColor = settings.ballColor === 'white' ? '255,255,255' : '251,146,60';
+          for (let i = 1; i < ballTrail.length; i++) {
+            const a = ballTrail[i - 1], b = ballTrail[i];
+            const alpha = i / ballTrail.length;
+            ctx.strokeStyle = `rgba(${trailColor},${alpha * 0.9})`;
+            ctx.lineWidth = Math.max(2, alpha * 5.5);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(a.x * w, a.y * h);
+            ctx.lineTo(b.x * w, b.y * h);
+            ctx.stroke();
+          }
+        }
+
+        // 4) Live Ball Circle
+        if (currentBall) {
+          ctx.fillStyle = settings.ballColor === 'white' ? '#ffffff' : '#f97316';
+          ctx.strokeStyle = '#10b981';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(currentBall.x * w, currentBall.y * h, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Debug velocity/direction vector
+          if (settings.debugView && ballTrail.length >= 2) {
+            const prev = ballTrail[ballTrail.length - 2];
+            const dx = (currentBall.x - prev.x) * w * 3.5;
+            const dy = (currentBall.y - prev.y) * h * 3.5;
+            drawArrow(ctx, currentBall.x * w, currentBall.y * h, currentBall.x * w + dx, currentBall.y * h + dy, '#38bdf8', 2.5);
+          }
+        }
+
+        // 5) Animated Hit / Launch Ripples
+        const now = performance.now();
+        ripples = ripples.filter(r => now - r.t < 900);
+        for (const r of ripples) {
+          const p = (now - r.t) / 900;
+          const rx = r.x * w, ry = r.y * h;
+          ctx.save();
+          ctx.globalAlpha = 1 - p;
+          ctx.strokeStyle = r.color;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(rx, ry, 10 + p * 34, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.font = '900 13px -apple-system, sans-serif';
+          ctx.fillStyle = r.color;
+          ctx.textAlign = 'center';
+          ctx.fillText(r.text, rx, ry - 14 - p * 22);
+          ctx.restore();
+        }
+      }
+
+      function drawBadge(c, text, x, y, bg) {
+        c.font = '800 11px -apple-system, sans-serif';
+        const tw = c.measureText(text).width + 12;
+        c.fillStyle = bg;
+        c.beginPath();
+        c.roundRect(x, y, tw, 18, 5);
+        c.fill();
+        c.fillStyle = '#070b14';
+        c.fillText(text, x + 6, y + 13);
+      }
+
+      function drawHandle(c, x, y, color) {
+        c.fillStyle = color;
+        c.beginPath();
+        c.arc(x, y, 13, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = '#070b14';
+        c.lineWidth = 2.5;
+        c.stroke();
+      }
+
+      function drawArrow(c, x1, y1, x2, y2, color, width) {
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        const head = 8;
+        c.save();
+        c.strokeStyle = color;
+        c.fillStyle = color;
+        c.lineWidth = width || 2;
+        c.lineCap = 'round';
+        c.beginPath();
+        c.moveTo(x1, y1);
+        c.lineTo(x2, y2);
+        c.stroke();
+        c.beginPath();
+        c.moveTo(x2, y2);
+        c.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+        c.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+        c.closePath();
+        c.fill();
+        c.restore();
+      }
+
+      // =======================================================================
+      // 11. MAIN LOOP (rAF stops while paused -> saves battery)
+      // =======================================================================
+      let lastTs = performance.now();
+      function loop() {
+        rafId = null;
+        const now = performance.now();
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+
+        if (!isPaused) {
+          if (mode === 'camera') analyzeCameraFrame(now);
+          else if (mode === 'demo') stepDemo(now, dt);
+        }
+
+        renderOverlay();
+        if (mode !== 'idle' && !isPaused) {
+          rafId = requestAnimationFrame(loop);
+        }
+      }
+
+      function ensureLoop() {
+        if (mode !== 'idle' && !isPaused && !rafId) loop();
+      }
+
+      // =======================================================================
+      // 12. INTERACTIVE TOUCH / MOUSE POLYGON & MACHINE CALIBRATION
+      // =======================================================================
+      let drag = null; // { type: 'polyCorner'|'machineMove'|'machineResize', idx, ox, oy }
+      let dragRect = null; // cached bounding rect for the duration of a gesture
+
+      function getPt(e) {
+        const t = e.touches ? e.touches[0] : e;
+        const rect = dragRect || overlayCanvas.getBoundingClientRect();
+        return {
+          x: (t.clientX - rect.left) / rect.width,
+          y: (t.clientY - rect.top) / rect.height,
+          px: t.clientX - rect.left,
+          py: t.clientY - rect.top,
+          rw: rect.width,
+          rh: rect.height
+        };
+      }
+
+      function onDown(e) {
+        if (!isEditingZones) return;
+        dragRect = overlayCanvas.getBoundingClientRect();
+        const pt = getPt(e);
+
+        // 1) Check 4 polygon corner handles (generous 30px touch radius)
+        for (let i = 0; i < zones.tablePoly.length; i++) {
+          const c = zones.tablePoly[i];
+          if (Math.hypot(pt.px - c.x * pt.rw, pt.py - c.y * pt.rh) <= 30) {
+            e.preventDefault();
+            drag = { type: 'polyCorner', idx: i };
+            return;
+          }
+        }
+
+        // 2) Check machine resize handle
+        const m = zones.machine;
+        if (Math.hypot(pt.px - (m.x + m.w) * pt.rw, pt.py - (m.y + m.h) * pt.rh) <= 28) {
+          e.preventDefault();
+          drag = { type: 'machineResize' };
+          return;
+        }
+
+        // 3) Check machine body move
+        if (pointInRect(pt.x, pt.y, m)) {
+          e.preventDefault();
+          drag = { type: 'machineMove', ox: pt.x - m.x, oy: pt.y - m.y };
+        }
+      }
+
+      function onMove(e) {
+        if (!drag) return;
+        e.preventDefault();
+        const pt = getPt(e);
+        if (drag.type === 'polyCorner') {
+          zones.tablePoly[drag.idx].x = Math.max(0.01, Math.min(0.99, pt.x));
+          zones.tablePoly[drag.idx].y = Math.max(0.01, Math.min(0.99, pt.y));
+        } else if (drag.type === 'machineMove') {
+          zones.machine.x = Math.max(0, Math.min(1 - zones.machine.w, pt.x - drag.ox));
+          zones.machine.y = Math.max(0, Math.min(1 - zones.machine.h, pt.y - drag.oy));
+        } else if (drag.type === 'machineResize') {
+          zones.machine.w = Math.max(0.07, Math.min(1 - zones.machine.x, pt.x - zones.machine.x));
+          zones.machine.h = Math.max(0.07, Math.min(1 - zones.machine.y, pt.y - zones.machine.y));
+        }
+        if (mode === 'idle' || isPaused) renderOverlay();
+      }
+
+      function onUp() {
+        if (!drag) return;
+        drag = null;
+        dragRect = null;
+        saveJSON(KEYS.ZONES, zones);
+      }
+
+      overlayCanvas.addEventListener('touchstart', onDown, { passive: false });
+      overlayCanvas.addEventListener('touchmove', onMove, { passive: false });
+      overlayCanvas.addEventListener('touchend', onUp);
+      overlayCanvas.addEventListener('touchcancel', onUp);
+      overlayCanvas.addEventListener('mousedown', onDown);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+
+      // =======================================================================
+      // 13. MODALS, SETTINGS & HISTORY WIRING
+      // =======================================================================
+      function openModal(modal) {
+        modalBackdrop.classList.remove('hidden');
+        settingsModal.classList.add('hidden');
+        historyModal.classList.add('hidden');
+        modal.classList.remove('hidden');
+      }
+      function closeModals() {
+        modalBackdrop.classList.add('hidden');
+        settingsModal.classList.add('hidden');
+        historyModal.classList.add('hidden');
+      }
+
+      modalBackdrop.addEventListener('click', closeModals);
+      document.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', closeModals));
+
+      function renderHistory() {
+        if (!historyLog.length) {
+          historyList.innerHTML = '<div class="hist-empty">Noch keine gespeicherten Runden.</div>';
+          return;
+        }
+        historyList.innerHTML = historyLog.map(h => `
+          <div class="history-item">
+            <span class="hist-time">${h.time}</span>
+            <span class="hist-stats">
+              <span style="color:var(--accent-amber);">${h.launched} Ausw.</span> ·
+              <span style="color:var(--accent-green);">${h.hits} Treff.</span> ·
+              <span style="color:var(--accent-sky);">${h.rate}%</span>
+            </span>
+          </div>
+        `).join('');
+      }
+
+      function syncSettingsUI() {
+        document.querySelectorAll('[data-mode]').forEach(b =>
+          b.classList.toggle('selected', b.dataset.mode === mode));
+        document.querySelectorAll('[data-table-color]').forEach(b =>
+          b.classList.toggle('selected', b.dataset.tableColor === settings.tableColor));
+        document.querySelectorAll('[data-table-mode]').forEach(b =>
+          b.classList.toggle('selected', b.dataset.tableMode === settings.tableZoneMode));
+        document.querySelectorAll('[data-ball-color]').forEach(b =>
+          b.classList.toggle('selected', b.dataset.ballColor === settings.ballColor));
+        document.querySelectorAll('[data-machine-side]').forEach(b =>
+          b.classList.toggle('selected', b.dataset.machineSide === settings.machineSide));
+        document.querySelectorAll('[data-quick-side]').forEach(b =>
+          b.classList.toggle('active', b.dataset.quickSide === settings.machineSide));
+
+        sliderBallSens.value = settings.ballSensitivity;
+        valBallSens.textContent = settings.ballSensitivity + '%';
+        sliderTableTol.value = settings.tableTolerance;
+        valTableTol.textContent = settings.tableTolerance + '%';
+        chkAudio.checked = settings.audioEnabled;
+        chkDebug.checked = settings.debugView;
+      }
+
+      // Single delegated listener for all segmented settings buttons
+      settingsModal.addEventListener('click', e => {
+        const btn = e.target.closest('[data-mode],[data-table-color],[data-table-mode],[data-ball-color],[data-machine-side]');
+        if (!btn) return;
+        if (btn.dataset.mode === 'camera') { startCamera(); }
+        else if (btn.dataset.mode === 'demo') { startDemo(); }
+        else if (btn.dataset.tableColor) { settings.tableColor = btn.dataset.tableColor; saveJSON(KEYS.SETTINGS, settings); }
+        else if (btn.dataset.tableMode) { settings.tableZoneMode = btn.dataset.tableMode; saveJSON(KEYS.SETTINGS, settings); }
+        else if (btn.dataset.ballColor) { settings.ballColor = btn.dataset.ballColor; saveJSON(KEYS.SETTINGS, settings); }
+        else if (btn.dataset.machineSide) { setMachineSide(btn.dataset.machineSide, true); }
+        if (btn.dataset.mode) closeModals();
+        syncSettingsUI();
+      });
+
+      function setMachineSide(newSide, showFeedback) {
+        if (newSide !== 'left' && newSide !== 'right') return;
+        const changed = settings.machineSide !== newSide;
+        settings.machineSide = newSide;
+
+        if (changed) {
+          // 1) Automatically mirror orange machine zone horizontally
+          zones.machine.x = Math.max(0, Math.min(1 - zones.machine.w, 1 - zones.machine.x - zones.machine.w));
+
+          // 2) Mirror target half polygon horizontally if in 'half' mode (keep TL, TR, BR, BL order)
+          if (settings.tableZoneMode === 'half' && zones.tablePoly.length === 4) {
+            const p = zones.tablePoly;
+            zones.tablePoly = [
+              { x: 1 - p[1].x, y: p[1].y },
+              { x: 1 - p[0].x, y: p[0].y },
+              { x: 1 - p[3].x, y: p[3].y },
+              { x: 1 - p[2].x, y: p[2].y }
+            ];
+          }
+
+          saveJSON(KEYS.ZONES, zones);
+          ballTrail = [];
+          currentBall = null;
+          if (mode === 'demo') {
+            demo.phase = 'wait';
+            demo.nextTs = performance.now() + 250;
+          }
+        }
+
+        saveJSON(KEYS.SETTINGS, settings);
+        syncSettingsUI();
+        renderOverlay();
+        if (showFeedback && changed) {
+          showToast(newSide === 'left'
+            ? 'Ballmaschine: Links (Auswurf → | Rückschlag ←)'
+            : 'Ballmaschine: Rechts (Auswurf ← | Rückschlag →)');
+        }
+      }
+
+      document.querySelectorAll('[data-quick-side]').forEach(b =>
+        b.addEventListener('click', () => setMachineSide(b.dataset.quickSide, true)));
+
+      sliderBallSens.addEventListener('input', e => {
+        settings.ballSensitivity = Number(e.target.value);
+        valBallSens.textContent = settings.ballSensitivity + '%';
+        saveJSON(KEYS.SETTINGS, settings);
+      });
+
+      sliderTableTol.addEventListener('input', e => {
+        settings.tableTolerance = Number(e.target.value);
+        valTableTol.textContent = settings.tableTolerance + '%';
+        saveJSON(KEYS.SETTINGS, settings);
+      });
+
+      chkAudio.addEventListener('change', e => {
+        unlockAudio();
+        settings.audioEnabled = e.target.checked;
+        saveJSON(KEYS.SETTINGS, settings);
+      });
+
+      chkDebug.addEventListener('change', e => {
+        settings.debugView = e.target.checked;
+        saveJSON(KEYS.SETTINGS, settings);
+      });
+
+      // Dock buttons
+      btnStartCamera.addEventListener('click', startCamera);
+      btnStartDemo.addEventListener('click', startDemo);
+
+      btnStartPause.addEventListener('click', () => {
+        unlockAudio();
+        if (mode === 'idle') {
+          startCamera();
+        } else {
+          isPaused = !isPaused;
+          updateStatusUI();
+          ensureLoop(); // restarts rAF only when unpausing
+        }
+      });
+
+      btnAutoTable.addEventListener('click', runAutoTableDetection);
+
+      function setEditMode(on) {
+        isEditingZones = on;
+        editBanner.classList.toggle('hidden', !on);
+        btnZones.classList.toggle('active', on);
+        renderOverlay();
+      }
+      btnZones.addEventListener('click', () => setEditMode(!isEditingZones));
+      btnDoneEdit.addEventListener('click', () => {
+        setEditMode(false);
+        showToast('Polygon & Zone gespeichert');
+      });
+
+      btnHistory.addEventListener('click', () => { renderHistory(); openModal(historyModal); });
+      btnSettings.addEventListener('click', () => { syncSettingsUI(); openModal(settingsModal); });
+
+      $('btnSaveRound').addEventListener('click', () => {
+        if (stats.launched > 0 || stats.hits > 0) {
+          const rate = computeRate();
+          const time = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+          historyLog.unshift({ time, launched: stats.launched, hits: stats.hits, rate });
+          if (historyLog.length > 25) historyLog.pop();
+          saveJSON(KEYS.HISTORY, historyLog);
+          renderHistory();
+          showToast(`Runde gespeichert (${rate}%)`);
+        }
+        stats.launched = 0; stats.hits = 0; stats.streak = 0;
+        updateHUD();
+      });
+
+      $('btnResetOnly').addEventListener('click', () => {
+        stats.launched = 0; stats.hits = 0; stats.streak = 0;
+        updateHUD();
+        showToast('Zähler zurückgesetzt');
+      });
+
+      $('btnClearHistory').addEventListener('click', () => {
+        historyLog = [];
+        saveJSON(KEYS.HISTORY, historyLog);
+        renderHistory();
+        showToast('Verlauf gelöscht');
+      });
+
+      // Resize handling (devicePixelRatio-aware backing store for crisp rendering)
+      function resizeCanvas() {
+        const rect = stage.getBoundingClientRect();
+        cssW = Math.max(1, rect.width);
+        cssH = Math.max(1, rect.height);
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        overlayCanvas.width = Math.max(1, Math.floor(cssW * dpr));
+        overlayCanvas.height = Math.max(1, Math.floor(cssH * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        renderOverlay();
+      }
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 150));
+
+      // Init
+      window.addEventListener('load', () => {
+        syncSettingsUI();
+        updateHUD();
+        updateStatusUI();
+        resizeCanvas();
+      });
+    })();
+  </script>
+</body>
+</html>
