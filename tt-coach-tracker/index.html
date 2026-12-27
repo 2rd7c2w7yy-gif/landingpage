@@ -811,6 +811,11 @@
       </label>
 
       <label class="toggle-row">
+        <span>Sprachausgabe (Runden-Ergebnis &amp; Neustart ansagen)</span>
+        <input id="chkVoice" type="checkbox" checked />
+      </label>
+
+      <label class="toggle-row">
         <span>Debug-Ansicht (Ball- &amp; Tisch-Pixel)</span>
         <input id="chkDebug" type="checkbox" />
       </label>
@@ -859,8 +864,14 @@
         ballSensitivity: 55,     // 15..95
         tableTolerance: 50,      // 15..95
         audioEnabled: true,
+        voiceEnabled: true,      // Sprachausgabe per speechSynthesis
         debugView: false
       };
+
+      // Mindestens so viele Auswürfe, bevor eine Trainingspause als Rundenende angesagt wird
+      const MIN_LAUNCHES_FOR_RESULT = 2;
+      // Pause nach dem letzten Auswurf, ab der das Ergebnis angesagt wird (ms)
+      const ROUND_END_SILENCE_MS = 5000;
 
       // Normalized 0..1 coordinates: TL, TR, BR, BL
       const defaultZones = {
@@ -908,6 +919,11 @@
       let isEditingZones = false;
       let cameraStream = null;
       let rafId = null;
+
+      // Round auto-detection: active while balls are being launched,
+      // 'ended' after a long silence (result announced) until the next launch
+      let roundActive = false;
+      let roundEnded = false;
 
       // CV & Tracking buffers
       const PROC_W = 240;
@@ -977,6 +993,7 @@
       const sliderTableTol = $('sliderTableTol');
       const valTableTol = $('valTableTol');
       const chkAudio = $('chkAudio');
+      const chkVoice = $('chkVoice');
       const chkDebug = $('chkDebug');
 
       // =======================================================================
@@ -1028,6 +1045,69 @@
           }
         } catch {}
       }
+
+      // =======================================================================
+      // 3b. SPEECH OUTPUT (Web Speech API, de-DE)
+      // =======================================================================
+      let germanVoice = null;
+      function getGermanVoice() {
+        if (germanVoice !== null) return germanVoice;
+        try {
+          const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+          germanVoice = voices.find(v => /^de(-|_)/i.test(v.lang)) || null;
+        } catch {
+          germanVoice = null;
+        }
+        return germanVoice;
+      }
+      if (window.speechSynthesis) {
+        // Voices laden oft asynchron – bei Verfügbarkeit erneut versuchen
+        window.speechSynthesis.onvoiceschanged = () => { germanVoice = null; getGermanVoice(); };
+      }
+
+      function speak(text) {
+        if (!settings.voiceEnabled) return;
+        try {
+          const synth = window.speechSynthesis;
+          if (!synth) return;
+          synth.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'de-DE';
+          const v = getGermanVoice();
+          if (v) u.voice = v;
+          u.rate = 1.0;
+          u.pitch = 1.0;
+          synth.speak(u);
+        } catch {}
+      }
+
+      function cancelSpeech() {
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch {}
+      }
+
+      // =======================================================================
+      // 3c. ROUND AUTO-DETECTION
+      //  Training gilt als gestartet, sobald Auswürfe gezählt werden. Folgt
+      //  nach dem letzten Auswurf > ROUND_END_SILENCE_MS kein weiterer Ball,
+      //  wird das Ergebnis angesagt. Beim nächsten Auswurf startet mit Ansage
+      //  eine neue Zählung.
+      // =======================================================================
+      function announceRoundResult() {
+        const rate = computeRate();
+        const text = `Training pausiert. ${stats.hits} von ${stats.launched} Bällen getroffen, das sind ${rate} Prozent.`;
+        speak(text);
+        showToast(`Runde beendet: ${stats.hits}/${stats.launched} (${rate}%)`);
+      }
+
+      setInterval(() => {
+        if (mode === 'idle' || isPaused) return;
+        if (roundActive && !roundEnded &&
+            stats.launched >= MIN_LAUNCHES_FOR_RESULT &&
+            performance.now() - stats.lastLaunchTs > ROUND_END_SILENCE_MS) {
+          roundEnded = true;
+          announceRoundResult();
+        }
+      }, 500);
 
       // =======================================================================
       // 4. UI HELPERS
@@ -1402,6 +1482,9 @@
         prevLuma = null;
         ballTrail = [];
         currentBall = null;
+        roundActive = false;
+        roundEnded = false;
+        cancelSpeech();
         updateStatusUI();
       }
 
@@ -1530,6 +1613,16 @@
         // 1) Machine Launch
         if (now - stats.lastLaunchTs > 420) {
           if (pointInRect(nx, ny, zones.machine) && (vx * launchDir) > 0.16) {
+            if (roundEnded) {
+              // Erster Ball nach angesagter Pause -> neue Zählung beginnt
+              stats.launched = 0;
+              stats.hits = 0;
+              stats.streak = 0;
+              roundEnded = false;
+              speak('Neue Runde gestartet.');
+              showToast('Neue Runde gestartet');
+            }
+            roundActive = true;
             stats.launched++;
             stats.lastLaunchTs = now;
             updateHUD();
@@ -2057,6 +2150,7 @@
         sliderTableTol.value = settings.tableTolerance;
         valTableTol.textContent = settings.tableTolerance + '%';
         chkAudio.checked = settings.audioEnabled;
+        chkVoice.checked = settings.voiceEnabled;
         chkDebug.checked = settings.debugView;
       }
 
@@ -2134,6 +2228,12 @@
         saveJSON(KEYS.SETTINGS, settings);
       });
 
+      chkVoice.addEventListener('change', e => {
+        settings.voiceEnabled = e.target.checked;
+        if (!e.target.checked) cancelSpeech();
+        saveJSON(KEYS.SETTINGS, settings);
+      });
+
       chkDebug.addEventListener('change', e => {
         settings.debugView = e.target.checked;
         saveJSON(KEYS.SETTINGS, settings);
@@ -2182,11 +2282,15 @@
           showToast(`Runde gespeichert (${rate}%)`);
         }
         stats.launched = 0; stats.hits = 0; stats.streak = 0;
+        roundActive = false;
+        roundEnded = false;
         updateHUD();
       });
 
       $('btnResetOnly').addEventListener('click', () => {
         stats.launched = 0; stats.hits = 0; stats.streak = 0;
+        roundActive = false;
+        roundEnded = false;
         updateHUD();
         showToast('Zähler zurückgesetzt');
       });
