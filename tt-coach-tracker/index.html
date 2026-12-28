@@ -956,6 +956,7 @@
       // 'ended' after a long silence (result announced) until the next launch
       let roundActive = false;
       let roundEnded = false;
+      let roundLogged = false; // automatisch beendete Runde bereits im Verlauf?
 
       // CV & Tracking buffers
       const PROC_W = 240;
@@ -1136,6 +1137,13 @@
         const text = `Training pausiert. ${stats.hits} von ${stats.launched} Bällen getroffen, das sind ${rate} Prozent.`;
         speak(text);
         showToast(`Runde beendet: ${stats.hits}/${stats.launched} (${rate}%)`);
+        // Automatisch beendete Runde direkt in den Verlauf eintragen
+        const time = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+        historyLog.unshift({ time, launched: stats.launched, hits: stats.hits, rate });
+        if (historyLog.length > 25) historyLog.pop();
+        saveJSON(KEYS.HISTORY, historyLog);
+        roundLogged = true;
+        if (!historyModal.classList.contains('hidden')) renderHistory();
       }
 
       setInterval(() => {
@@ -1659,6 +1667,7 @@
         currentBall = null;
         roundActive = false;
         roundEnded = false;
+        roundLogged = false;
         stats.speedKmh = 0;
         stats.topSpeedKmh = 0;
         lastSpeedShown = -1;
@@ -1823,6 +1832,7 @@
               stats.streak = 0;
               stats.topSpeedKmh = 0;
               roundEnded = false;
+              roundLogged = false;
               speak('Neue Runde gestartet.');
               showToast('Neue Runde gestartet');
             }
@@ -2476,7 +2486,8 @@
       btnSettings.addEventListener('click', () => { syncSettingsUI(); openModal(settingsModal); });
 
       $('btnSaveRound').addEventListener('click', () => {
-        if (stats.launched > 0 || stats.hits > 0) {
+        // Automatisch beendete Runden sind bereits protokolliert
+        if ((stats.launched > 0 || stats.hits > 0) && !roundLogged) {
           const rate = computeRate();
           const time = new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
           historyLog.unshift({ time, launched: stats.launched, hits: stats.hits, rate });
@@ -2489,6 +2500,7 @@
         stats.topSpeedKmh = 0;
         roundActive = false;
         roundEnded = false;
+        roundLogged = false;
         updateHUD();
       });
 
@@ -2497,6 +2509,7 @@
         stats.topSpeedKmh = 0;
         roundActive = false;
         roundEnded = false;
+        roundLogged = false;
         updateHUD();
         showToast('Zähler zurückgesetzt');
       });
