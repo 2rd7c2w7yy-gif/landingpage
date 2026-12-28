@@ -2624,7 +2624,11 @@
 
       async function pbConnect() {
         if (!navigator.bluetooth) {
-          pbSetError('Dieser Browser unterstützt kein Web Bluetooth. Nutze Chrome oder Edge.');
+          const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+                        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+          pbSetError(isIOS
+            ? 'Auf dem iPhone/iPad nicht möglich (Apple erlaubt kein Web Bluetooth – auch nicht in Chrome). Nutze Chrome/Edge auf Android, Windows oder macOS.'
+            : 'Dieser Browser unterstützt kein Web Bluetooth. Nutze Chrome oder Edge (Android, Windows, macOS).');
           return;
         }
         pbSetState('connecting');
