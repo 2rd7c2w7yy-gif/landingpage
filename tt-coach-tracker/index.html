@@ -1263,6 +1263,68 @@
         return (topPx / TABLE_LEN_M) * (1 - t) + (botPx / TABLE_LEN_M) * t;
       }
 
+      // Tisch-Oberflaeche (y) an einer x-Position: Kanten des Polygons
+      // linear interpolieren, Ober- und Unterkante mitteln.
+      function tableSurfaceYAt(x) {
+        const p = zones.tablePoly;
+        if (!p || p.length < 4) return null;
+        const tl = p[0], tr = p[1], br = p[2], bl = p[3];
+        const tTop = tr.x !== tl.x ? Math.max(0, Math.min(1, (x - tl.x) / (tr.x - tl.x))) : 0;
+        const tBot = br.x !== bl.x ? Math.max(0, Math.min(1, (x - bl.x) / (br.x - bl.x))) : 0;
+        const topY = tl.y + (tr.y - tl.y) * tTop;
+        const botY = bl.y + (br.y - bl.y) * tBot;
+        return (topY + botY) * 0.5;
+      }
+
+      // Ball hinter der Maschine verschollen (V-Punkt nicht sichtbar):
+      // Lande­punkt aus der Flugparabel extrapolieren und als Treffer werten,
+      // wenn er im Tisch-Polygon liegt.
+      function predictOccludedHit(now) {
+        if (ballTrail.length < 3) return;
+        if (now - stats.lastHitTs <= 480) return;
+        const n = ballTrail.length;
+        const p0 = ballTrail[n - 3], p1 = ballTrail[n - 2], p2 = ballTrail[n - 1];
+        const dt1 = Math.max(1, p1.t - p0.t);
+        const dt2 = Math.max(1, p2.t - p1.t);
+        if (dt1 > 180 || dt2 > 180) return;
+
+        const vx = (p2.x - p0.x) / ((dt1 + dt2) / 1000);
+        const vy1 = (p1.y - p0.y) / (dt1 / 1000);
+        const vy2 = (p2.y - p1.y) / (dt2 / 1000);
+
+        const returnDir = settings.machineSide === 'left' ? -1 : 1;
+        if ((vx * returnDir) <= 0.10) return; // fliegt nicht Richtung Zielhaelfte
+
+        const surfY = tableSurfaceYAt(p2.x);
+        if (surfY === null || p2.y >= surfY) return; // Platte bereits erreicht -> V waere sichtbar
+
+        // Gravitation (normiert/s^2) aus dem Bahnverlauf schaetzen
+        let g = (vy2 - vy1) / ((dt1 + dt2) / 2000);
+        if (!isFinite(g) || g < 0.2) g = 1.65;
+        if (g > 8) g = 8;
+
+        // y(t) = y2 + vy2*t + 0.5*g*t^2 = surfY loesen (kleinste positive Zeit)
+        const a = 0.5 * g, b = vy2, c = p2.y - surfY;
+        const disc = b * b - 4 * a * c;
+        if (disc < 0) return;
+        const t = (-b + Math.sqrt(disc)) / (2 * a);
+        if (!isFinite(t) || t <= 0 || t > 1.5) return;
+
+        const xLand = p2.x + vx * t;
+        if (xLand < 0 || xLand > 1) return;
+        const yLand = tableSurfaceYAt(xLand);
+        if (yLand === null) return;
+
+        if (pointInPolygon(xLand, yLand, zones.tablePoly)) {
+          stats.hits++;
+          stats.streak++;
+          stats.lastHitTs = now;
+          updateHUD();
+          playTone('hit');
+          addRipple(xLand, yLand, 'TREFFER!', '#10b981');
+        }
+      }
+
       // Echter Auswurf nur, wenn: Position nahe der Maschinen-Zone, Richtung
       // im Schusskegel der Maschine, Geschwindigkeit realistisch (km/h).
       // Lichtreflexe/helle Punkte ohne diese Eigenschaften zaehlen nicht.
@@ -1705,6 +1767,9 @@
         if (bestI !== -1) {
           processBall((cellSumX[bestI] / bestC) / PROC_W, (cellSumY[bestI] / bestC) / procH, now);
         } else if (ballTrail.length > 0 && now - ballTrail[ballTrail.length - 1].t > 260) {
+          // Ball verschollen (z. B. hinter der Maschine): verdeckten Aufschlag
+          // anhand der Flugkurve vorhersagen, bevor die Spur verworfen wird
+          predictOccludedHit(now);
           ballTrail = [];
           currentBall = null;
           stats.speedKmh = 0;
