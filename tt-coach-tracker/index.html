@@ -894,6 +894,9 @@
       const MIN_LAUNCHES_FOR_RESULT = 2;
       // Pause nach dem letzten Auswurf, ab der das Ergebnis angesagt wird (ms)
       const ROUND_END_SILENCE_MS = 5000;
+      // Nach einem Auswurf wird genau ein zurueckgespielter Ball erwartet;
+      // nur innerhalb dieses Fensters darf ein Rueckschlag als Treffer zaehlen
+      const RETURN_WINDOW_MS = 4000;
 
       // Plausibilitaetsgrenzen fuer einen echten Auswurf der Ballmaschine
       const LAUNCH_ZONE_MARGIN = 0.06;   // Toleranz um die Maschinen-Zone (normiert)
@@ -957,6 +960,7 @@
       let roundActive = false;
       let roundEnded = false;
       let roundLogged = false; // automatisch beendete Runde bereits im Verlauf?
+      let awaitReturn = false; // nach Auswurf: genau ein Rueckschlag erwartet
 
       // CV & Tracking buffers
       const PROC_W = 240;
@@ -1290,6 +1294,8 @@
       function predictOccludedHit(now) {
         if (ballTrail.length < 3) return;
         if (now - stats.lastHitTs <= 480) return;
+        // Verdeckter Rueckschlag nur, wenn kurz zuvor ein Auswurf stattfand
+        if (!awaitReturn || now - stats.lastLaunchTs > RETURN_WINDOW_MS) return;
         const n = ballTrail.length;
         const p0 = ballTrail[n - 3], p1 = ballTrail[n - 2], p2 = ballTrail[n - 1];
         const dt1 = Math.max(1, p1.t - p0.t);
@@ -1327,6 +1333,7 @@
           stats.hits++;
           stats.streak++;
           stats.lastHitTs = now;
+          awaitReturn = false; // Auswurf hat seinen Rueckschlag verbraucht
           updateHUD();
           playTone('hit');
           addRipple(xLand, yLand, 'TREFFER!', '#10b981');
@@ -1693,6 +1700,7 @@
         roundActive = false;
         roundEnded = false;
         roundLogged = false;
+        awaitReturn = false;
         stats.speedKmh = 0;
         stats.topSpeedKmh = 0;
         lastSpeedShown = -1;
@@ -1859,12 +1867,15 @@
               stats.topSpeedKmh = 0;
               roundEnded = false;
               roundLogged = false;
+              awaitReturn = false;
+        awaitReturn = false;
               speak('Neue Runde gestartet.');
               showToast('Neue Runde gestartet');
             }
             roundActive = true;
             stats.launched++;
             stats.lastLaunchTs = now;
+            awaitReturn = true; // naechster Rueckschlag gehoert zu diesem Auswurf
             updateHUD();
             playTone('launch');
             addRipple(nx, ny, 'AUSWURF', '#f59e0b');
@@ -1872,12 +1883,15 @@
         }
 
         // 2) Valid Table Hit (V-curve bounce strictly inside 4-point tablePoly)
-        if (now - stats.lastHitTs > 480) {
+        //    Nur wenn kurz zuvor ein Auswurf stattfand und noch kein
+        //    Rueckschlag gezaehlt wurde (zwischen zwei Auswuerfen max. 1 Ball)
+        if (now - stats.lastHitTs > 480 && awaitReturn && now - stats.lastLaunchTs <= RETURN_WINDOW_MS) {
           const isBounceV = vy1 > 0.08 && vy2 < -0.04;
           if (isBounceV && (vx * returnDir) > 0.10 && pointInPolygon(p1.x, p1.y, zones.tablePoly)) {
             stats.hits++;
             stats.streak++;
             stats.lastHitTs = now;
+            awaitReturn = false; // dieser Auswurf hat seinen Rueckschlag verbraucht
             updateHUD();
             playTone('hit');
             addRipple(p1.x, p1.y, 'TREFFER!', '#10b981');
@@ -2527,6 +2541,7 @@
         roundActive = false;
         roundEnded = false;
         roundLogged = false;
+        awaitReturn = false;
         updateHUD();
       });
 
@@ -2536,6 +2551,7 @@
         roundActive = false;
         roundEnded = false;
         roundLogged = false;
+        awaitReturn = false;
         updateHUD();
         showToast('Zähler zurückgesetzt');
       });
