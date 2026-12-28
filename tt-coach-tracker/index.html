@@ -1333,6 +1333,31 @@
         }
       }
 
+      // Zurueckgespielter Ball: bewegte sich kurz zuvor (ausserhalb des
+      // aktuellen 3-Punkt-Geschwindigkeitsfensters) Richtung Maschine durch
+      // die Maschinen-Zone. Prallt so ein Ball am Fangnetz ab und fliegt
+      // zurueck, darf er nicht als neuer Auswurf zaehlen.
+      function isReturnedBall(now) {
+        const m = zones.machine;
+        const returnDir = settings.machineSide === 'left' ? -1 : 1;
+        const margin = LAUNCH_ZONE_MARGIN + 0.04;
+        const limit = Math.max(0, ballTrail.length - 3);
+        for (let i = 0; i < limit; i++) {
+          const a = ballTrail[i], b = ballTrail[i + 1];
+          if (!b) break;
+          const dt = b.t - a.t;
+          if (dt <= 0 || dt > 200) continue;
+          if (now - b.t > 500) continue; // nur die letzten 500 ms pruefen
+          const vxH = (b.x - a.x) / (dt / 1000);
+          if ((vxH * returnDir) > 0.08 &&
+              b.x >= m.x - margin && b.x <= m.x + m.w + margin &&
+              b.y >= m.y - margin && b.y <= m.y + m.h + margin) {
+            return true;
+          }
+        }
+        return false;
+      }
+
       // Echter Auswurf nur, wenn: Position nahe der Maschinen-Zone, Richtung
       // im Schusskegel der Maschine, Geschwindigkeit realistisch (km/h).
       // Lichtreflexe/helle Punkte ohne diese Eigenschaften zaehlen nicht.
@@ -1822,9 +1847,10 @@
         const returnDir = -launchDir;
 
         // 1) Machine Launch – nur aus Richtung/Position der Maschine mit
-        //    realistischer Geschwindigkeit (schuetzt vor Lichtreflexen)
+        //    realistischer Geschwindigkeit (schuetzt vor Lichtreflexen) und
+        //    nicht von zurueckgespielten Baellen (Fangnetz-Abpraller)
         if (now - stats.lastLaunchTs > 420) {
-          if (isPlausibleLaunch(nx, ny, vx, vy, launchDir)) {
+          if (isPlausibleLaunch(nx, ny, vx, vy, launchDir) && !isReturnedBall(now)) {
             if (roundEnded) {
               // Erster Ball nach angesagter Pause -> neue Zählung beginnt
               stats.launched = 0;
