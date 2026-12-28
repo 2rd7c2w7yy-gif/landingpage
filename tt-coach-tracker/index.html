@@ -895,6 +895,14 @@
       // Pause nach dem letzten Auswurf, ab der das Ergebnis angesagt wird (ms)
       const ROUND_END_SILENCE_MS = 5000;
 
+      // Plausibilitaetsgrenzen fuer einen echten Auswurf der Ballmaschine
+      const LAUNCH_ZONE_MARGIN = 0.06;   // Toleranz um die Maschinen-Zone (normiert)
+      const LAUNCH_MIN_VX = 0.16;        // min. Geschwindigkeit in Startrichtung (normiert/s)
+      const LAUNCH_MAX_ANGLE_DEG = 50;   // max. Abweichung vom horizontalen Schusswinkel
+      const LAUNCH_MIN_KMH = 8;          // min. realistische Ballgeschwindigkeit
+      const LAUNCH_MAX_KMH = 130;        // max. realistische Ballgeschwindigkeit
+      const TABLE_LEN_M = 2.74;          // Tischtennisplatte: 2,74 m lang
+
       // Normalized 0..1 coordinates: TL, TR, BR, BL
       const defaultZones = {
         machine: { x: 0.05, y: 0.28, w: 0.14, h: 0.22 },
@@ -964,6 +972,12 @@
       const cellCounts = new Uint16Array(NCELLS);
       const cellSumX = new Float32Array(NCELLS);
       const cellSumY = new Float32Array(NCELLS);
+
+      // Blob-Grenzen fuer den Ball: ein Ball ist eine kleine kompakte Gruppe
+      // von Pixeln. Grosse helle bewegte Flaechen (Himmel, Reflexionen) liegen
+      // darueber und werden ausgesondert.
+      const MIN_BALL_PIXELS = 4;
+      const MAX_BALL_PIXELS = 30;
 
       // Canvas CSS size (backing store is scaled by devicePixelRatio)
       let cssW = 1, cssH = 1;
@@ -1207,11 +1221,35 @@
         return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
       }
 
-      // Schätzt Pixel-pro-Meter an der Ballposition aus dem Tisch-Polygon.
-      // Eine Tischtennisplatte ist 2,74 m lang (Kanten TL-TR und BL-BR).
-      // Die Skala wird perspektivisch zwischen Ober- und Unterkante interpoliert.
-      const TABLE_LENGTH_M = 2.74;
-      function estimatePixelsPerMeter(nx, ny) {
+      // Region of Interest fuer die Ballsuche (normalisierte Koordinaten):
+      // Bounding Box aus Maschinen-Zone + Tisch-Polygon. In Startrichtung der
+      // Maschine wird die ROI um die ungefaehre Tischbreite erweitert, damit
+      // der Ball ueber die ganze Platte verfolgt wird (auch wenn das Polygon
+      // nur die Zielhaelfte enthaelt). Oben/unten bleibt ein Polster, damit
+      // helle Hintergruende (Himmel ueber dem Tisch) draussen bleiben.
+      function computeBallROI() {
+        const m = zones.machine;
+        const p = zones.tablePoly;
+        let x0 = m.x, y0 = m.y, x1 = m.x + m.w, y1 = m.y + m.h;
+        for (let i = 0; i < p.length; i++) {
+          if (p[i].x < x0) x0 = p[i].x;
+          if (p[i].y < y0) y0 = p[i].y;
+          if (p[i].x > x1) x1 = p[i].x;
+          if (p[i].y > y1) y1 = p[i].y;
+        }
+        const padBehind = 0.05, padLaunch = 0.55, padTop = 0.12, padBottom = 0.12;
+        const fromLeft = settings.machineSide === 'left';
+        return {
+          x0: Math.max(0, fromLeft ? x0 - padBehind : x0 - padLaunch),
+          y0: Math.max(0, y0 - padTop),
+          x1: Math.min(1, fromLeft ? x1 + padLaunch : x1 + padBehind),
+          y1: Math.min(1, y1 + padBottom)
+        };
+      }
+
+      // Pixel-pro-Meter an einer Position, geschaetzt aus dem Tisch-Polygon
+      // (2,74 m lange Kanten), perspektivisch zwischen Ober- und Unterkante.
+      function estimatePpmAt(nx, ny) {
         const p = zones.tablePoly;
         if (!p || p.length < 4 || cssW < 1 || cssH < 1) return 0;
         const edgePx = (a, b) => Math.hypot((b.x - a.x) * cssW, (b.y - a.y) * cssH);
@@ -1222,7 +1260,30 @@
         const botY = (p[3].y + p[2].y) * 0.5;
         let t = botY > topY ? (ny - topY) / (botY - topY) : 0;
         t = t < 0 ? 0 : (t > 1 ? 1 : t);
-        return (topPx / TABLE_LENGTH_M) * (1 - t) + (botPx / TABLE_LENGTH_M) * t;
+        return (topPx / TABLE_LEN_M) * (1 - t) + (botPx / TABLE_LEN_M) * t;
+      }
+
+      // Echter Auswurf nur, wenn: Position nahe der Maschinen-Zone, Richtung
+      // im Schusskegel der Maschine, Geschwindigkeit realistisch (km/h).
+      // Lichtreflexe/helle Punkte ohne diese Eigenschaften zaehlen nicht.
+      function isPlausibleLaunch(nx, ny, vx, vy, launchDir) {
+        const m = zones.machine;
+        const nearZone =
+          nx >= m.x - LAUNCH_ZONE_MARGIN && nx <= m.x + m.w + LAUNCH_ZONE_MARGIN &&
+          ny >= m.y - LAUNCH_ZONE_MARGIN && ny <= m.y + m.h + LAUNCH_ZONE_MARGIN;
+        if (!nearZone) return false;
+
+        const dirVx = vx * launchDir; // horizontale Komponente in Startrichtung
+        if (dirVx < LAUNCH_MIN_VX) return false;
+        const angleDeg = Math.abs(Math.atan2(vy, dirVx)) * 180 / Math.PI;
+        if (angleDeg > LAUNCH_MAX_ANGLE_DEG) return false;
+
+        const ppm = estimatePpmAt(nx, ny);
+        const speedNorm = Math.hypot(vx, vy);
+        const kmh = ppm > 0
+          ? (Math.hypot(vx * cssW, vy * cssH) / ppm) * 3.6
+          : speedNorm * 220; // Fallback ohne Tisch-Skala
+        return kmh >= LAUNCH_MIN_KMH && kmh <= LAUNCH_MAX_KMH;
       }
 
       function rgbToHsv(r, g, b) {
@@ -1579,10 +1640,17 @@
         cellSumY.fill(0);
         if (debug) debugBallPts.length = 0;
 
-        for (let y = 0; y < procH; y += 2) {
+        // Ballsuche auf die ROI um Maschine + Tisch begrenzen
+        const roi = computeBallROI();
+        const roiX0 = Math.max(0, Math.floor(roi.x0 * PROC_W));
+        const roiX1 = Math.min(PROC_W - 1, Math.ceil(roi.x1 * PROC_W));
+        const roiY0 = Math.max(0, Math.floor(roi.y0 * procH));
+        const roiY1 = Math.min(procH - 1, Math.ceil(roi.y1 * procH));
+
+        for (let y = roiY0; y <= roiY1; y += 2) {
           const row = y * PROC_W;
           const gy = Math.min(ROWS - 1, (y * ROWS / procH) | 0);
-          for (let x = 0; x < PROC_W; x += 2) {
+          for (let x = roiX0; x <= roiX1; x += 2) {
             const p = row + x;
             const idx = p << 2;
             const r = data[idx], g = data[idx + 1], b = data[idx + 2];
@@ -1628,7 +1696,7 @@
         let bestC = 0, bestI = -1;
         for (let i = 0; i < NCELLS; i++) {
           const c = cellCounts[i];
-          if (c >= 3 && c <= 75 && c > bestC) {
+          if (c >= MIN_BALL_PIXELS && c <= MAX_BALL_PIXELS && c > bestC) {
             bestC = c;
             bestI = i;
           }
@@ -1665,7 +1733,7 @@
         const vy2 = (p2.y - p1.y) / (dt2 / 1000);
 
         // Ballgeschwindigkeit: normalisierte Einheiten/s -> CSS-px/s -> km/h
-        const ppm = estimatePixelsPerMeter(nx, ny);
+        const ppm = estimatePpmAt(nx, ny);
         if (ppm > 0) {
           const speedPxS = Math.hypot(vx * cssW, ((vy1 + vy2) * 0.5) * cssH);
           stats.speedKmh = (speedPxS / ppm) * 3.6;
@@ -1679,9 +1747,10 @@
         const launchDir = settings.machineSide === 'left' ? 1 : -1;
         const returnDir = -launchDir;
 
-        // 1) Machine Launch
+        // 1) Machine Launch – nur aus Richtung/Position der Maschine mit
+        //    realistischer Geschwindigkeit (schuetzt vor Lichtreflexen)
         if (now - stats.lastLaunchTs > 420) {
-          if (pointInRect(nx, ny, zones.machine) && (vx * launchDir) > 0.16) {
+          if (isPlausibleLaunch(nx, ny, vx, vy, launchDir)) {
             if (roundEnded) {
               // Erster Ball nach angesagter Pause -> neue Zählung beginnt
               stats.launched = 0;
