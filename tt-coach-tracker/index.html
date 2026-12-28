@@ -120,6 +120,12 @@
       50% { opacity: 0.4; transform: scale(0.8); }
     }
 
+    .hud-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .streak-pill {
       font-size: 11px;
       font-weight: 800;
@@ -128,6 +134,19 @@
       border: 1px solid rgba(192, 132, 252, 0.35);
       padding: 3px 9px;
       border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .speed-pill {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent-sky);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     /* MACHINE SIDE QUICK TOGGLE */
@@ -615,7 +634,10 @@
             <span id="statusText">Bereit</span>
           </span>
         </div>
-        <span id="streakPill" class="streak-pill">Serie: 0</span>
+        <div class="hud-pills">
+          <span id="speedPill" class="speed-pill">⚡ 0 km/h</span>
+          <span id="streakPill" class="streak-pill">Serie: 0</span>
+        </div>
       </div>
 
       <!-- Schnell-Umschalter Ballmaschine Links / Rechts -->
@@ -919,7 +941,9 @@
         hits: 0,
         streak: 0,
         lastLaunchTs: 0,
-        lastHitTs: 0
+        lastHitTs: 0,
+        speedKmh: 0,       // aktuelle Ballgeschwindigkeit
+        topSpeedKmh: 0     // schnellster Ball der laufenden Runde
       };
 
       let mode = 'idle';        // 'idle' | 'camera' | 'demo'
@@ -981,6 +1005,7 @@
       const statusDot = $('statusDot');
       const statusText = $('statusText');
       const streakPill = $('streakPill');
+      const speedPill = $('speedPill');
       const kpiLaunched = $('kpiLaunched');
       const kpiHits = $('kpiHits');
       const kpiRate = $('kpiRate');
@@ -1137,11 +1162,20 @@
       const computeRate = () =>
         stats.launched > 0 ? Math.min(100, Math.round((stats.hits / stats.launched) * 100)) : 0;
 
+      let lastSpeedShown = -1;
+      function updateSpeedPill() {
+        const shown = Math.round(stats.speedKmh);
+        if (shown === lastSpeedShown) return;
+        lastSpeedShown = shown;
+        speedPill.textContent = `⚡ ${shown} km/h · Top ${Math.round(stats.topSpeedKmh)}`;
+      }
+
       function updateHUD() {
         kpiLaunched.textContent = stats.launched;
         kpiHits.textContent = stats.hits;
         kpiRate.textContent = computeRate() + '%';
         streakPill.textContent = 'Serie: ' + stats.streak;
+        updateSpeedPill();
       }
 
       function updateStatusUI() {
@@ -1563,6 +1597,9 @@
         currentBall = null;
         roundActive = false;
         roundEnded = false;
+        stats.speedKmh = 0;
+        stats.topSpeedKmh = 0;
+        lastSpeedShown = -1;
         cancelSpeech();
         updateStatusUI();
       }
@@ -1670,6 +1707,8 @@
         } else if (ballTrail.length > 0 && now - ballTrail[ballTrail.length - 1].t > 260) {
           ballTrail = [];
           currentBall = null;
+          stats.speedKmh = 0;
+          updateSpeedPill();
         }
       }
 
@@ -1693,6 +1732,18 @@
         const vy1 = (p1.y - p0.y) / (dt1 / 1000);
         const vy2 = (p2.y - p1.y) / (dt2 / 1000);
 
+        // Ballgeschwindigkeit: normalisierte Einheiten/s -> CSS-px/s -> km/h
+        const ppm = estimatePpmAt(nx, ny);
+        if (ppm > 0) {
+          const speedPxS = Math.hypot(vx * cssW, ((vy1 + vy2) * 0.5) * cssH);
+          stats.speedKmh = (speedPxS / ppm) * 3.6;
+          if (stats.speedKmh > stats.topSpeedKmh) stats.topSpeedKmh = stats.speedKmh;
+          updateSpeedPill();
+        } else {
+          stats.speedKmh = 0;
+          updateSpeedPill();
+        }
+
         const launchDir = settings.machineSide === 'left' ? 1 : -1;
         const returnDir = -launchDir;
 
@@ -1705,6 +1756,7 @@
               stats.launched = 0;
               stats.hits = 0;
               stats.streak = 0;
+              stats.topSpeedKmh = 0;
               roundEnded = false;
               speak('Neue Runde gestartet.');
               showToast('Neue Runde gestartet');
@@ -2369,6 +2421,7 @@
           showToast(`Runde gespeichert (${rate}%)`);
         }
         stats.launched = 0; stats.hits = 0; stats.streak = 0;
+        stats.topSpeedKmh = 0;
         roundActive = false;
         roundEnded = false;
         updateHUD();
@@ -2376,6 +2429,7 @@
 
       $('btnResetOnly').addEventListener('click', () => {
         stats.launched = 0; stats.hits = 0; stats.streak = 0;
+        stats.topSpeedKmh = 0;
         roundActive = false;
         roundEnded = false;
         updateHUD();
