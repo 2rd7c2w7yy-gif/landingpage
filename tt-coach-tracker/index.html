@@ -1850,7 +1850,7 @@
         //    realistischer Geschwindigkeit (schuetzt vor Lichtreflexen) und
         //    nicht von zurueckgespielten Baellen (Fangnetz-Abpraller)
         if (now - stats.lastLaunchTs > 420) {
-          if (isPlausibleLaunch(nx, ny, vx, vy, launchDir) && !isReturnedBall(now)) {
+          if (isPlausibleLaunch(nx, ny, vx, (vy1 + vy2) * 0.5, launchDir) && !isReturnedBall(now)) {
             if (roundEnded) {
               // Erster Ball nach angesagter Pause -> neue Zählung beginnt
               stats.launched = 0;
