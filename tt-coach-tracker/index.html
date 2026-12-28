@@ -1271,7 +1271,7 @@
           if (p[i].x > x1) x1 = p[i].x;
           if (p[i].y > y1) y1 = p[i].y;
         }
-        const padBehind = 0.05, padLaunch = 0.55, padTop = 0.12, padBottom = 0.12;
+        const padBehind = 0.05, padLaunch = 0.55, padTop = 0.20, padBottom = 0.12;
         const fromLeft = settings.machineSide === 'left';
         return {
           x0: Math.max(0, fromLeft ? x0 - padBehind : x0 - padLaunch),
@@ -1295,6 +1295,15 @@
         let t = botY > topY ? (ny - topY) / (botY - topY) : 0;
         t = t < 0 ? 0 : (t > 1 ? 1 : t);
         return (topPx / TABLE_LEN_M) * (1 - t) + (botPx / TABLE_LEN_M) * t;
+      }
+
+      // Oberkante des Tisch-Polygons an einer x-Position (Kante TL-TR)
+      function tableTopYAt(x) {
+        const p = zones.tablePoly;
+        if (!p || p.length < 4) return null;
+        const tl = p[0], tr = p[1];
+        const t = tr.x !== tl.x ? Math.max(0, Math.min(1, (x - tl.x) / (tr.x - tl.x))) : 0;
+        return tl.y + (tr.y - tl.y) * t;
       }
 
       // Tisch-Oberflaeche (y) an einer x-Position: Kanten des Polygons
@@ -1368,10 +1377,14 @@
       // Lichtreflexe/helle Punkte ohne diese Eigenschaften zaehlen nicht.
       function isPlausibleLaunch(nx, ny, vx, vy, launchDir) {
         const m = zones.machine;
-        const nearZone =
+        const nearMachine =
           nx >= m.x - LAUNCH_ZONE_MARGIN_X && nx <= m.x + m.w + LAUNCH_ZONE_MARGIN_X &&
           ny >= m.y - LAUNCH_ZONE_MARGIN_TOP && ny <= m.y + m.h + LAUNCH_ZONE_MARGIN_BOTTOM;
-        if (!nearZone) return false;
+        // Auswurfpunkt darf auch oberhalb des Tisch-Polygons liegen
+        // (Maschine wirft den Ball ueber die Platte aus)
+        const topY = tableTopYAt(nx);
+        const abovePoly = topY !== null && ny < topY - 0.02;
+        if (!nearMachine && !abovePoly) return false;
 
         const dirVx = vx * launchDir; // horizontale Komponente in Startrichtung
         if (dirVx < LAUNCH_MIN_VX) return false;
