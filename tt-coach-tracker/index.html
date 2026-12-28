@@ -899,9 +899,14 @@
       const RETURN_WINDOW_MS = 4000;
 
       // Plausibilitaetsgrenzen fuer einen echten Auswurf der Ballmaschine
-      const LAUNCH_ZONE_MARGIN = 0.06;   // Toleranz um die Maschinen-Zone (normiert)
+      const LAUNCH_ZONE_MARGIN_X = 0.06;   // horizontale Toleranz um die Maschinen-Zone (normiert)
+      const LAUNCH_ZONE_MARGIN_TOP = 0.15; // mehr Spielraum oberhalb: Maschine wirft evtl. ueber der Platte aus
+      const LAUNCH_ZONE_MARGIN_BOTTOM = 0.06;
       const LAUNCH_MIN_VX = 0.16;        // min. Geschwindigkeit in Startrichtung (normiert/s)
-      const LAUNCH_MAX_ANGLE_DEG = 50;   // max. Abweichung vom horizontalen Schusswinkel
+      // Schusswinkel: steile Lobs nach oben erlaubt (vy < 0 = aufwaerts im Bild),
+      // nach unten begrenzt
+      const LAUNCH_MAX_ANGLE_UP_DEG = 75;
+      const LAUNCH_MAX_ANGLE_DOWN_DEG = 35;
       const LAUNCH_MIN_KMH = 8;          // min. realistische Ballgeschwindigkeit
       const LAUNCH_MAX_KMH = 130;        // max. realistische Ballgeschwindigkeit
       const TABLE_LEN_M = 2.74;          // Tischtennisplatte: 2,74 m lang
@@ -1364,14 +1369,15 @@
       function isPlausibleLaunch(nx, ny, vx, vy, launchDir) {
         const m = zones.machine;
         const nearZone =
-          nx >= m.x - LAUNCH_ZONE_MARGIN && nx <= m.x + m.w + LAUNCH_ZONE_MARGIN &&
-          ny >= m.y - LAUNCH_ZONE_MARGIN && ny <= m.y + m.h + LAUNCH_ZONE_MARGIN;
+          nx >= m.x - LAUNCH_ZONE_MARGIN_X && nx <= m.x + m.w + LAUNCH_ZONE_MARGIN_X &&
+          ny >= m.y - LAUNCH_ZONE_MARGIN_TOP && ny <= m.y + m.h + LAUNCH_ZONE_MARGIN_BOTTOM;
         if (!nearZone) return false;
 
         const dirVx = vx * launchDir; // horizontale Komponente in Startrichtung
         if (dirVx < LAUNCH_MIN_VX) return false;
-        const angleDeg = Math.abs(Math.atan2(vy, dirVx)) * 180 / Math.PI;
-        if (angleDeg > LAUNCH_MAX_ANGLE_DEG) return false;
+        // Winkel: negativ = aufwaerts (Maschine wirft Ball hoch ueber die Platte)
+        const angleDeg = Math.atan2(vy, dirVx) * 180 / Math.PI;
+        if (angleDeg < -LAUNCH_MAX_ANGLE_UP_DEG || angleDeg > LAUNCH_MAX_ANGLE_DOWN_DEG) return false;
 
         const ppm = estimatePpmAt(nx, ny);
         const speedNorm = Math.hypot(vx, vy);
