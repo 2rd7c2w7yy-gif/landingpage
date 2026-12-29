@@ -904,6 +904,11 @@
       // nur innerhalb dieses Fensters darf ein Rueckschlag als Treffer zaehlen
       const RETURN_WINDOW_MS = 4000;
 
+      // Plausibler Abstand zwischen zwei Auswuuerfen: 1..2 s (Maschinenrhythmus).
+      // Erster Ball einer Runde und Runden-Neustart nach Pause sind ausgenommen.
+      const LAUNCH_GAP_MIN_MS = 1000;
+      const LAUNCH_GAP_MAX_MS = 2000;
+
       // Autodetect Machine: so viele Baelle aus Maschinenrichtung auswerten,
       // bis die Maschinen-Zone lokalisiert ist
       const AUTODETECT_BALLS = 5;
@@ -1388,6 +1393,13 @@
           playTone('hit');
           addRipple(xLand, yLand, 'TREFFER!', '#10b981');
         }
+      }
+
+      function launchGapPlausible(now) {
+        if (roundEnded) return true;          // neuer Rundenbeginn nach Pause
+        if (stats.lastLaunchTs <= 0) return true; // erster Ball der Runde
+        const gap = now - stats.lastLaunchTs;
+        return gap >= LAUNCH_GAP_MIN_MS && gap <= LAUNCH_GAP_MAX_MS;
       }
 
       // Autodetect Machine: 5 Baelle schiesst die Maschine; alle Baelle, die
@@ -1941,14 +1953,15 @@
               : Math.hypot(vx, vyAvg) * 220;
             if (dirVx >= LAUNCH_MIN_VX &&
                 angleDeg >= -LAUNCH_MAX_ANGLE_UP_DEG && angleDeg <= LAUNCH_MAX_ANGLE_DOWN_DEG &&
-                kmh >= LAUNCH_MIN_KMH && kmh <= LAUNCH_MAX_KMH) {
+                kmh >= LAUNCH_MIN_KMH && kmh <= LAUNCH_MAX_KMH &&
+                launchGapPlausible(now)) {
               const origin = ballTrail[0]; // aeltester Punkt der aktuellen Spur
               autodetect.points.push({ x: origin.x, y: origin.y });
               stats.lastLaunchTs = now;
               showToast(`Autodetect: ${autodetect.points.length}/${AUTODETECT_BALLS} Bälle`);
               if (autodetect.points.length >= AUTODETECT_BALLS) finalizeAutodetect();
             }
-          } else if (expectMode === 'launch') {
+          } else if (expectMode === 'launch' && launchGapPlausible(now)) {
           if (isPlausibleLaunch(nx, ny, vx, (vy1 + vy2) * 0.5, launchDir)) {
             if (roundEnded) {
               // Erster Ball nach angesagter Pause -> neue Zählung beginnt
