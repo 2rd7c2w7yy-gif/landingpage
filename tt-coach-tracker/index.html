@@ -619,66 +619,6 @@
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
-    .pb-panel {
-      margin: 0 12px 10px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-    }
-
-    .pb-panel > summary {
-      cursor: pointer;
-      padding: 10px 14px;
-      font-weight: 700;
-      font-size: 13px;
-      color: var(--text-main);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      list-style: none;
-    }
-
-    .pb-panel > summary::-webkit-details-marker { display: none; }
-
-    .pb-badge {
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: #334155;
-      color: var(--text-main);
-    }
-
-    .pb-badge.standby { background: var(--accent-green); color: #052e22; }
-    .pb-badge.playing { background: var(--accent-sky); color: #062233; }
-    .pb-badge.paused, .pb-badge.connecting { background: var(--accent-amber); color: #33240a; }
-
-    .pb-body { padding: 4px 14px 14px; display: grid; gap: 10px; }
-    .pb-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .pb-slider { display: grid; grid-template-columns: 150px 1fr 44px; gap: 8px; align-items: center; font-size: 12px; color: var(--text-muted); }
-    .pb-slider .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-main); }
-    .pb-slider input[type=range] { width: 100%; accent-color: var(--accent-sky); }
-    .pb-hint { color: var(--text-muted); font-size: 12px; margin: 0; }
-    .pb-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .pb-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px; padding: 2px 6px 2px 10px; font-size: 12px; }
-    .pb-chip button { padding: 0 8px; border-radius: 999px; line-height: 20px; }
-    .pb-progress { color: var(--accent-sky); font-weight: 600; font-size: 12px; min-height: 16px; }
-    .pb-error { color: var(--accent-rose); font-size: 12px; min-height: 16px; }
-    .pb-log { max-height: 140px; overflow-y: auto; font: 11px/1.6 ui-monospace, monospace; background: #05080f; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 8px; }
-    .pb-log .out { color: #7fd0ff; }
-    .pb-log .in { color: #9fe8bf; }
-    .pb-log .info { color: var(--text-muted); }
-    .pb-log .err { color: var(--accent-rose); }
-    .pb-panel button { font: inherit; font-size: 12px; padding: 6px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main); cursor: pointer; }
-    .pb-panel button:hover:not(:disabled) { border-color: var(--accent-sky); }
-    .pb-panel button:disabled { opacity: .45; cursor: not-allowed; }
-    .pb-panel button.primary { background: var(--accent-sky); color: #062233; border-color: var(--accent-sky); font-weight: 700; }
-    .pb-panel button.danger { background: var(--accent-rose); color: #33060c; border-color: var(--accent-rose); font-weight: 700; }
-    .pb-panel input[type=checkbox], .pb-panel select, .pb-panel input[type=number] {
-      accent-color: var(--accent-sky); background: var(--bg-card); color: var(--text-main);
-      border: 1px solid var(--border); border-radius: 6px; padding: 3px 6px; font: inherit; font-size: 12px;
-    }
   </style>
 </head>
 <body>
@@ -819,49 +759,6 @@
       </div>
     </footer>
 
-    <!-- PONGBOT BALLMASCHINEN-STEUERUNG (Bluetooth) -->
-    <details class="pb-panel" id="pbPanel">
-      <summary>🤖 Ballmaschine (PONGBOT) <span class="pb-badge" id="pbStateBadge">Nicht verbunden</span> <span class="pb-hint" id="pbRobotInfo"></span></summary>
-      <div class="pb-body">
-        <div class="pb-row">
-          <button id="pbBtnConnect" class="primary">Verbinden</button>
-          <button id="pbBtnDisconnect" hidden>Trennen</button>
-        </div>
-        <div>
-          <label class="pb-slider"><span>Tempo (0–10)</span><input type="range" id="pbTempo" min="0" max="10" step="0.5" value="4"><span class="val" id="pbTempoVal"></span></label>
-          <label class="pb-slider"><span>Effet (−10 Rückspin … +10 Topspin)</span><input type="range" id="pbSpin" min="-10" max="10" step="0.5" value="0"><span class="val" id="pbSpinVal"></span></label>
-          <label class="pb-slider"><span>Höhe (−50 … 100)</span><input type="range" id="pbHeight" min="-50" max="100" step="1" value="0"><span class="val" id="pbHeightVal"></span></label>
-          <label class="pb-slider"><span>Landepunkt (−10 … 10)</span><input type="range" id="pbDrop" min="-10" max="10" step="0.5" value="0"><span class="val" id="pbDropVal"></span></label>
-          <label class="pb-slider"><span>Ballfrequenz (0–100)</span><input type="range" id="pbFreq" min="0" max="100" step="10" value="50"><span class="val" id="pbFreqVal"></span></label>
-          <label class="pb-slider"><span>Wiederholungen (1–200)</span><input type="range" id="pbReps" min="1" max="200" step="1" value="20"><span class="val" id="pbRepsVal"></span></label>
-          <p class="pb-hint" id="pbRpmInfo"></p>
-        </div>
-        <div class="pb-row">
-          <button id="pbBtnTest">🥎 Testball (einmal)</button>
-          <button id="pbBtnAdd">＋ Zur Drill-Liste</button>
-        </div>
-        <div class="pb-chips" id="pbDrillChips"></div>
-        <div class="pb-row">
-          <label class="pb-row" style="gap:6px"><input type="checkbox" id="pbDrillRandom"> Zufällige Reihenfolge</label>
-          <select id="pbDrillMode">
-            <option value="endless">Endlos</option>
-            <option value="minutes">Minuten</option>
-            <option value="combos">Combos (Sätze)</option>
-          </select>
-          <input type="number" id="pbDrillAmount" min="1" max="65535" value="2" hidden>
-        </div>
-        <div class="pb-row">
-          <button id="pbBtnPlay" class="primary" disabled>▶ Start</button>
-          <button id="pbBtnPause" disabled>⏸ Pause</button>
-          <button id="pbBtnResume" disabled>⏵ Weiter</button>
-          <button id="pbBtnStop" class="danger" disabled>⏹ Stopp</button>
-        </div>
-        <div class="pb-progress" id="pbProgress"></div>
-        <div class="pb-error" id="pbErrorMsg"></div>
-        <details>
-          <summary class="pb-hint">Protokoll-Log (Bluetooth)</summary>
-          <div class="pb-log" id="pbLog" style="margin-top:6px"></div>
-        </details>
       </div>
     </details>
   </div>
@@ -914,6 +811,9 @@
         <div class="seg-row">
           <button class="seg-btn" data-machine-side="left">Links (→)</button>
           <button class="seg-btn" data-machine-side="right">Rechts (←)</button>
+        </div>
+        <div class="seg-row" style="margin-top:8px;">
+          <button class="seg-btn" id="btnAutodetect" style="width:100%;">🤖 Autodetect Machine (5 Bälle)</button>
         </div>
       </div>
 
@@ -1004,6 +904,11 @@
       // nur innerhalb dieses Fensters darf ein Rueckschlag als Treffer zaehlen
       const RETURN_WINDOW_MS = 4000;
 
+      // Autodetect Machine: so viele Baelle aus Maschinenrichtung auswerten,
+      // bis die Maschinen-Zone lokalisiert ist
+      const AUTODETECT_BALLS = 5;
+      const AUTODETECT_TIMEOUT_MS = 30000;
+
       // Plausibilitaetsgrenzen fuer einen echten Auswurf der Ballmaschine
       const LAUNCH_ZONE_MARGIN_X = 0.06;   // horizontale Toleranz um die Maschinen-Zone (normiert)
       const LAUNCH_ZONE_MARGIN_TOP = 0.15; // mehr Spielraum oberhalb: Maschine wirft evtl. ueber der Platte aus
@@ -1075,6 +980,8 @@
       // Maschinenrichtung), 'return' = Rueckspiel erwartet (nur Baelle aus
       // Spielerrichtung). Wechselt bei jedem erkannten Ereignis.
       let expectMode = 'launch'; // 'launch' | 'return'
+      // Autodetect: 5 Baelle aus Maschinenrichtung anywhere im Bild sammeln
+      let autodetect = { active: false, points: [], startedAt: 0 };
 
       // CV & Tracking buffers
       const PROC_W = 240;
@@ -1266,6 +1173,11 @@
 
       setInterval(() => {
         if (mode === 'idle' || isPaused) return;
+        if (autodetect.active && performance.now() - autodetect.startedAt > AUTODETECT_TIMEOUT_MS) {
+          autodetect.active = false;
+          showToast(`Autodetect abgebrochen (${autodetect.points.length}/${AUTODETECT_BALLS} Bälle)`);
+          speak('Autodetect abgebrochen.');
+        }
         if (roundActive && !roundEnded &&
             stats.launched >= MIN_LAUNCHES_FOR_RESULT &&
             performance.now() - stats.lastLaunchTs > ROUND_END_SILENCE_MS) {
@@ -1476,6 +1388,45 @@
           playTone('hit');
           addRipple(xLand, yLand, 'TREFFER!', '#10b981');
         }
+      }
+
+      // Autodetect Machine: 5 Baelle schiesst die Maschine; alle Baelle, die
+      // irgendwo im Bild aus Richtung der Maschine kommen, werden als Auswurf
+      // gewertet und liefern den Auswurfpunkt. Daraus wird die Maschinen-Zone
+      // gemittelt.
+      async function startAutodetect() {
+        if (autodetect.active) return;
+        if (mode === 'idle') {
+          try { await startCamera(); }
+          catch (e) { showToast('Kamera nicht verfügbar – Autodetect abgebrochen'); return; }
+        }
+        isPaused = false;
+        updateStatusUI();
+        autodetect = { active: true, points: [], startedAt: performance.now() };
+        expectMode = 'launch';
+        stats.lastLaunchTs = 0;
+        showToast(`Autodetect: 0/${AUTODETECT_BALLS} – bitte ${AUTODETECT_BALLS} Bälle schießen!`);
+        speak(`Autodetect gestartet. Bitte ${AUTODETECT_BALLS} Bälle schießen.`);
+      }
+
+      function finalizeAutodetect() {
+        autodetect.active = false;
+        const pts = autodetect.points;
+        if (!pts.length) { showToast('Autodetect: keine Bälle erkannt'); return; }
+        let cx = 0, cy = 0;
+        for (const p of pts) { cx += p.x; cy += p.y; }
+        cx /= pts.length; cy /= pts.length;
+        const w = 0.14, h = 0.22;
+        zones.machine = {
+          x: Math.max(0, Math.min(1 - w, cx - w / 2)),
+          y: Math.max(0, Math.min(1 - h, cy - h / 2)),
+          w, h
+        };
+        saveJSON(KEYS.ZONES, zones);
+        renderOverlay();
+        expectMode = 'launch';
+        showToast(`Ballmaschine erkannt (${pts.length} Bälle)`);
+        speak('Ballmaschine erkannt.');
       }
 
       // Echter Auswurf nur, wenn: Position nahe der Maschinen-Zone, Richtung
@@ -1819,6 +1770,7 @@
         roundEnded = false;
         roundLogged = false;
         expectMode = 'launch';
+        autodetect.active = false;
         stats.speedKmh = 0;
         stats.topSpeedKmh = 0;
         lastSpeedShown = -1;
@@ -1975,8 +1927,28 @@
         const returnDir = -launchDir;
 
         // 1) Machine Launch – nur im Launch-Modus: Ball kommt aus Richtung
-        //    der Maschine (Position nahe Zone, Schusskegel, realistische km/h)
-        if (expectMode === 'launch' && now - stats.lastLaunchTs > 420) {
+        //    der Maschine (Position nahe Zone/ueber Polygon, Schusskegel, km/h)
+        if (now - stats.lastLaunchTs > 420) {
+          if (autodetect.active) {
+            // Autodetect: Ball irgendwo im Bild, aber aus Maschinenrichtung
+            // mit realistischem Winkel und Tempo -> Auswurfpunkt merken
+            const vyAvg = (vy1 + vy2) * 0.5;
+            const dirVx = vx * launchDir;
+            const angleDeg = Math.atan2(vyAvg, dirVx) * 180 / Math.PI;
+            const ppm = estimatePpmAt(nx, ny);
+            const kmh = ppm > 0
+              ? (Math.hypot(vx * cssW, vyAvg * cssH) / ppm) * 3.6
+              : Math.hypot(vx, vyAvg) * 220;
+            if (dirVx >= LAUNCH_MIN_VX &&
+                angleDeg >= -LAUNCH_MAX_ANGLE_UP_DEG && angleDeg <= LAUNCH_MAX_ANGLE_DOWN_DEG &&
+                kmh >= LAUNCH_MIN_KMH && kmh <= LAUNCH_MAX_KMH) {
+              const origin = ballTrail[0]; // aeltester Punkt der aktuellen Spur
+              autodetect.points.push({ x: origin.x, y: origin.y });
+              stats.lastLaunchTs = now;
+              showToast(`Autodetect: ${autodetect.points.length}/${AUTODETECT_BALLS} Bälle`);
+              if (autodetect.points.length >= AUTODETECT_BALLS) finalizeAutodetect();
+            }
+          } else if (expectMode === 'launch') {
           if (isPlausibleLaunch(nx, ny, vx, (vy1 + vy2) * 0.5, launchDir)) {
             if (roundEnded) {
               // Erster Ball nach angesagter Pause -> neue Zählung beginnt
@@ -1996,6 +1968,7 @@
             updateHUD();
             playTone('launch');
             addRipple(nx, ny, 'AUSWURF', '#f59e0b');
+          }
           }
         }
 
@@ -2467,428 +2440,6 @@
       window.addEventListener('mouseup', onUp);
 
       // =======================================================================
-      // 12b. PONGBOT BALLMASCHINEN-STEUERUNG (Web Bluetooth)
-      //  Sobald die Maschine gestartet wird (Testball/Drill), startet das
-      //  Ball-Tracking automatisch (Kamera, sonst Demo).
-      // =======================================================================
-      const PB_SERVICE = '02f00000-0000-0000-0000-00000000fe00';
-      const PB_CHAR_WRITE = '02f00000-0000-0000-0000-00000000ff01';
-      const PB_CHAR_NOTIFY = '02f00000-0000-0000-0000-00000000ff02';
-      const PB_ADVERTISED = 0xfeff;
-      const PB_CONTROL = { wakeUp: 0, stop: 1, pause: 2, resume: 3 };
-      const PB_DRILL_MODE = { minutes: 0, combos: 1, endless: 3 };
-      const PB_DEVICE_STATES = ['nicht initialisiert', 'unbekannt', 'initialisiert', 'bereit', 'läuft', 'stoppt'];
-      const PB_CHALLENGE_KEY = 'Mjgx1jAwXDBaMFcxCz3JBgNVBAYT4kJF7Rkw';
-
-      function pbMd5(str) {
-        const bytes = new TextEncoder().encode(str);
-        const S = [7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,
-                   5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,
-                   4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,
-                   6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
-        const K = new Uint32Array(64);
-        for (let i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296);
-        const len = bytes.length;
-        const paddedLen = (((len + 8) >>> 6) + 1) << 6;
-        const buf = new Uint8Array(paddedLen);
-        buf.set(bytes);
-        buf[len] = 0x80;
-        const dv = new DataView(buf.buffer);
-        dv.setUint32(paddedLen - 8, (len * 8) >>> 0, true);
-        dv.setUint32(paddedLen - 4, Math.floor(len * 8 / 4294967296), true);
-        const M = new Uint32Array(16);
-        let a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
-        for (let off = 0; off < paddedLen; off += 64) {
-          for (let i = 0; i < 16; i++) M[i] = dv.getUint32(off + i * 4, true);
-          let A = a0, B = b0, C = c0, D = d0;
-          for (let i = 0; i < 64; i++) {
-            let F, g;
-            if (i < 16)      { F = (B & C) | (~B & D); g = i; }
-            else if (i < 32) { F = (D & B) | (~D & C); g = (5 * i + 1) % 16; }
-            else if (i < 48) { F = B ^ C ^ D;         g = (3 * i + 5) % 16; }
-            else             { F = C ^ (B | ~D);      g = (7 * i) % 16; }
-            F = (F + A + K[i] + M[g]) | 0;
-            const rot = ((F << S[i]) | (F >>> (32 - S[i]))) >>> 0;
-            const tmp = D;
-            D = C; C = B;
-            B = (B + rot) >>> 0;
-            A = tmp;
-          }
-          a0 = (a0 + A) >>> 0; b0 = (b0 + B) >>> 0; c0 = (c0 + C) >>> 0; d0 = (d0 + D) >>> 0;
-        }
-        const out = new DataView(new ArrayBuffer(16));
-        out.setUint32(0, a0, true); out.setUint32(4, b0, true);
-        out.setUint32(8, c0, true); out.setUint32(12, d0, true);
-        return Array.from(new Uint8Array(out.buffer), b => b.toString(16).padStart(2, '0')).join('');
-      }
-
-      const pbToWireHeight = h => ((h + 50) / 150) * 50 - 20;
-      const pbToWireDrop = d => ((d + 10) / 20) * 44 - 22;
-      const pbToWireFreq = f => f / 100 + 0.5;
-      const pbEncodeControl = cmd => Uint8Array.of(0x80, 0x01, 0x00, cmd);
-
-      function pbEncodeDrill(balls, mode, amount, random) {
-        const bytes = new Uint8Array(7 + balls.length * 24);
-        const v = new DataView(bytes.buffer);
-        v.setUint8(0, 0x81);
-        v.setUint16(1, 4 + balls.length * 24, true);
-        v.setUint8(3, mode);
-        v.setUint16(4, amount, true);
-        v.setUint8(6, random ? 1 : 0);
-        balls.forEach((b, i) => {
-          const o = 7 + i * 24;
-          v.setUint32(o, Math.round(b.upperRpm), true);
-          v.setUint32(o + 4, Math.round(b.lowerRpm), true);
-          v.setFloat32(o + 8, pbToWireHeight(b.height), true);
-          v.setFloat32(o + 12, pbToWireDrop(b.dropPoint), true);
-          v.setFloat32(o + 16, pbToWireFreq(b.frequency), true);
-          v.setUint32(o + 20, Math.round(b.repetitions), true);
-        });
-        return bytes;
-      }
-
-      function pbChallengeResponse(serial, code) {
-        const salt = [...serial].map(ch => PB_CHALLENGE_KEY[ch.charCodeAt(0) % PB_CHALLENGE_KEY.length]).join('');
-        const hash = new TextEncoder().encode(pbMd5(serial + salt + code));
-        const bytes = new Uint8Array(3 + hash.length);
-        bytes[0] = 0x08; bytes[1] = 0x20; bytes[2] = 0x00;
-        bytes.set(hash, 3);
-        return bytes;
-      }
-
-      const pbHex = (bytes, sep = '') => Array.from(bytes, b => b.toString(16).padStart(2, '0')).join(sep);
-      const pbAscii = bytes => new TextDecoder().decode(bytes);
-      const pbClamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
-
-      const pbEls = {
-        badge: $('pbStateBadge'), info: $('pbRobotInfo'),
-        btnConnect: $('pbBtnConnect'), btnDisconnect: $('pbBtnDisconnect'),
-        tempo: $('pbTempo'), spin: $('pbSpin'), height: $('pbHeight'), drop: $('pbDrop'), freq: $('pbFreq'), reps: $('pbReps'),
-        tempoVal: $('pbTempoVal'), spinVal: $('pbSpinVal'), heightVal: $('pbHeightVal'), dropVal: $('pbDropVal'),
-        freqVal: $('pbFreqVal'), repsVal: $('pbRepsVal'), rpmInfo: $('pbRpmInfo'),
-        btnTest: $('pbBtnTest'), btnAdd: $('pbBtnAdd'),
-        chips: $('pbDrillChips'), random: $('pbDrillRandom'), mode: $('pbDrillMode'), amount: $('pbDrillAmount'),
-        btnPlay: $('pbBtnPlay'), btnPause: $('pbBtnPause'), btnResume: $('pbBtnResume'), btnStop: $('pbBtnStop'),
-        progress: $('pbProgress'), error: $('pbErrorMsg'), log: $('pbLog'),
-      };
-
-      let pbState = 'disconnected'; // disconnected | connecting | standby | playing | paused
-      let pbDevice = null, pbWriteChar = null, pbNotifyChar = null;
-      let pbWriteQueue = Promise.resolve();
-      let pbWaiters = [];
-      let pbDrill = [];
-      let pbDrillStarted = false;
-
-      function pbSetState(next) {
-        pbState = next;
-        const map = { disconnected: 'Nicht verbunden', connecting: 'Verbinde…',
-                      standby: 'Bereit', playing: 'Spielt', paused: 'Pause' };
-        pbEls.badge.textContent = map[next];
-        pbEls.badge.className = 'pb-badge' + (next === 'disconnected' ? '' : ' ' + next);
-        pbEls.btnConnect.disabled = pbState === 'connecting' || next !== 'disconnected';
-        pbEls.btnConnect.hidden = next !== 'disconnected';
-        pbEls.btnDisconnect.hidden = next === 'disconnected';
-        const ready = next === 'standby';
-        pbEls.btnTest.disabled = !ready;
-        pbEls.btnPause.disabled = next !== 'playing';
-        pbEls.btnResume.disabled = next !== 'paused';
-        pbEls.btnStop.disabled = !(next === 'playing' || next === 'paused');
-        pbEls.btnPlay.disabled = !ready || pbDrill.length === 0;
-      }
-
-      const pbSetError = msg => { pbEls.error.textContent = msg || ''; };
-      const pbSetProgress = msg => { pbEls.progress.textContent = msg || ''; };
-
-      function pbLog(dir, bytes, text) {
-        const div = document.createElement('div');
-        div.className = dir;
-        div.textContent = new Date().toLocaleTimeString('de-DE') + '  ' +
-                          (bytes ? pbHex(bytes, ' ') + '   ' : '') + text;
-        pbEls.log.prepend(div);
-        while (pbEls.log.childElementCount > 200) pbEls.log.lastChild.remove();
-      }
-
-      // Tracking startet automatisch, sobald die Ballmaschine loslegt
-      async function ensureTrackingStarted() {
-        if (mode !== 'idle' || isPaused) return;
-        try {
-          await startCamera();
-          showToast('Ballmaschine gestartet – Tracking läuft (Kamera)');
-        } catch (e) {
-          try {
-            startDemo();
-            showToast('Ballmaschine gestartet – Tracking läuft (Demo)');
-          } catch (e2) {}
-        }
-      }
-
-      async function pbConnect() {
-        if (!navigator.bluetooth) {
-          const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
-                        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-          pbSetError(isIOS
-            ? 'Auf dem iPhone/iPad nicht möglich (Apple erlaubt kein Web Bluetooth – auch nicht in Chrome). Nutze Chrome/Edge auf Android, Windows oder macOS.'
-            : 'Dieser Browser unterstützt kein Web Bluetooth. Nutze Chrome oder Edge (Android, Windows, macOS).');
-          return;
-        }
-        pbSetState('connecting');
-        pbSetError('');
-        try {
-          pbDevice = await navigator.bluetooth.requestDevice({
-            filters: [{ services: [PB_ADVERTISED] }],
-            optionalServices: [PB_SERVICE],
-          });
-          pbDevice.addEventListener('gattserverdisconnected', pbOnDisconnected);
-          const server = await pbDevice.gatt.connect();
-          const service = await server.getPrimaryService(PB_SERVICE);
-          pbWriteChar = await service.getCharacteristic(PB_CHAR_WRITE);
-          pbNotifyChar = await service.getCharacteristic(PB_CHAR_NOTIFY);
-          await pbNotifyChar.startNotifications();
-          pbNotifyChar.addEventListener('characteristicvaluechanged', pbOnNotify);
-          await pbHandshake();
-          pbSetState('standby');
-          pbLog('info', null, 'Verbunden. Der Roboter ist bereit.');
-        } catch (err) {
-          const cancelled = err instanceof DOMException && err.name === 'NotFoundError';
-          await pbCleanup();
-          pbSetState('disconnected');
-          if (cancelled) { pbLog('info', null, 'Kein Roboter ausgewählt.'); return; }
-          pbSetError('Verbindung fehlgeschlagen: ' + err.message);
-          pbLog('err', null, 'Fehler: ' + err.message);
-        }
-      }
-
-      async function pbHandshake() {
-        const challenge = await pbRequest(Uint8Array.of(0x07, 0x00, 0x00, 0x00),
-                                        'Challenge anfordern', n => n.type === 7);
-        const serial = pbAscii(challenge.bytes.subarray(6, 18));
-        const code = pbAscii(challenge.bytes.subarray(18));
-        pbEls.info.textContent = 'Seriennr. ' + serial;
-        await pbRequest(pbChallengeResponse(serial, code), 'Challenge beantworten');
-        const version = await pbRequest(Uint8Array.of(0x01, 0x00, 0x00),
-                                      'Version anfordern', n => n.type === 1);
-        if (version.bytes.length >= 7) {
-          const b = version.bytes;
-          const fwEnd = 7 + b[4] + b[5] + b[6];
-          if (fwEnd <= b.length) {
-            const firmware = pbAscii(b.subarray(7 + b[4] + b[5], fwEnd));
-            pbEls.info.textContent = 'Seriennr. ' + serial + ' · Firmware ' + firmware;
-          }
-        }
-        await pbRequest(Uint8Array.of(0x02, 0x00, 0x00), 'Gerätestatus anfordern', n => n.type === 2);
-        await pbRequest(pbEncodeControl(PB_CONTROL.wakeUp), 'Aufwecken', () => true, 2);
-      }
-
-      function pbRequest(bytes, label, match = () => true, count = 1, timeoutMs = 5000) {
-        const answer = new Promise((resolve, reject) => {
-          const waiter = {
-            match, count, resolve, reject,
-            timer: setTimeout(() => {
-              pbWaiters = pbWaiters.filter(w => w !== waiter);
-              reject(new Error('Der Roboter hat nicht geantwortet (' + label +
-                '). Schalte ihn aus und wieder ein.'));
-            }, timeoutMs),
-          };
-          pbWaiters.push(waiter);
-        });
-        pbSend(bytes, label).catch(() => {});
-        return answer;
-      }
-
-      function pbSend(bytes, label) {
-        pbWriteQueue = pbWriteQueue.then(async () => {
-          pbLog('out', bytes, label);
-          await pbWriteChar.writeValue(bytes);
-        }).catch(err => {
-          pbWriteQueue = Promise.resolve();
-          throw err;
-        });
-        return pbWriteQueue;
-      }
-
-      async function pbDisconnect() {
-        if (pbState === 'playing' || pbState === 'paused') {
-          try { await pbSend(pbEncodeControl(PB_CONTROL.stop), 'Stopp'); } catch (e) {}
-        }
-        if (pbDevice && pbDevice.gatt && pbDevice.gatt.connected) pbDevice.gatt.disconnect();
-        else await pbCleanup();
-      }
-
-      async function pbCleanup() {
-        pbWaiters.forEach(w => { clearTimeout(w.timer); w.reject(new Error('Getrennt.')); });
-        pbWaiters = [];
-        pbWriteQueue = Promise.resolve();
-        if (pbNotifyChar) pbNotifyChar.removeEventListener('characteristicvaluechanged', pbOnNotify);
-        pbNotifyChar = null; pbWriteChar = null; pbDevice = null;
-        pbDrillStarted = false;
-      }
-
-      function pbOnDisconnected() {
-        pbWaiters.forEach(w => { clearTimeout(w.timer); w.reject(new Error('Der Roboter hat die Verbindung getrennt.')); });
-        pbWaiters = [];
-        pbWriteQueue = Promise.resolve();
-        pbNotifyChar = null; pbWriteChar = null; pbDevice = null;
-        pbDrillStarted = false;
-        pbSetState('disconnected');
-        pbSetProgress('');
-        pbEls.info.textContent = '';
-        pbLog('err', null, 'Verbindung getrennt.');
-      }
-
-      function pbOnNotify(event) {
-        const v = event.target.value;
-        const bytes = new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
-        const n = { bytes, ok: bytes[0] === 1, type: bytes[1] ?? -1 };
-        const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-        let text = 'Antwort Typ 0x' + (n.type + 0x100).toString(16).slice(1) + (n.ok ? '' : ', nicht ok');
-
-        if (pbHex(bytes) === '01810000') {
-          text = 'Drill abgelehnt';
-          pbDrillStarted = false;
-          pbSetState('standby');
-          pbSetProgress('');
-          pbSetError('Der Roboter hat den Drill abgelehnt.');
-        } else if (n.type === 2 && bytes.length >= 5) {
-          const s = view.getUint8(4);
-          text = 'Gerätestatus: ' + (PB_DEVICE_STATES[s] ?? s);
-          if (pbState === 'playing' && pbDrillStarted && s === 5) {
-            pbDrillStarted = false;
-            pbSetState('standby');
-            pbSetProgress('');
-            pbLog('info', null, 'Drill beendet.');
-          }
-        } else if (n.type === 5 && bytes.length >= 11) {
-          text = 'Drill-Status: Laufzeit ' + view.getUint16(4, true) + ' s, Satz ' +
-                 view.getUint16(6, true) + ', Ball ' + view.getUint16(8, true) +
-                 ' (Index ' + view.getUint8(10) + ')';
-          pbDrillStarted = true;
-          pbSetProgress('Satz ' + view.getUint16(6, true) + ' · Ball ' + view.getUint16(8, true) + ' im Satz');
-        } else if (n.type === 7) {
-          text = 'Challenge vom Roboter';
-        } else if (n.type === 4) {
-          pbDrillStarted = true;
-        }
-
-        pbLog('in', bytes, text);
-
-        const waiter = pbWaiters[0];
-        if (waiter && waiter.match(n)) {
-          waiter.count -= 1;
-          if (waiter.count === 0) {
-            clearTimeout(waiter.timer);
-            pbWaiters.shift();
-            waiter.resolve(n);
-          }
-        }
-      }
-
-      function pbCurrentBall(repetitions) {
-        const t = parseFloat(pbEls.tempo.value);
-        const s = parseFloat(pbEls.spin.value);
-        const base = 400 + t * 510;
-        const diff = s * 120;
-        return {
-          upperRpm: pbClamp(Math.round(base + diff), 400, 7500),
-          lowerRpm: pbClamp(Math.round(base - diff), 400, 7500),
-          height: parseFloat(pbEls.height.value),
-          dropPoint: parseFloat(pbEls.drop.value),
-          frequency: parseFloat(pbEls.freq.value),
-          repetitions,
-        };
-      }
-
-      function pbRefreshLabels() {
-        pbEls.tempoVal.textContent = pbEls.tempo.value;
-        pbEls.spinVal.textContent = parseFloat(pbEls.spin.value) > 0 ? '+' + pbEls.spin.value : pbEls.spin.value;
-        pbEls.heightVal.textContent = pbEls.height.value;
-        pbEls.dropVal.textContent = parseFloat(pbEls.drop.value) > 0 ? '+' + pbEls.drop.value : pbEls.drop.value;
-        pbEls.freqVal.textContent = pbEls.freq.value;
-        pbEls.repsVal.textContent = pbEls.reps.value;
-        const b = pbCurrentBall(1);
-        pbEls.rpmInfo.textContent =
-          'Räder: oben ' + b.upperRpm + ' / unten ' + b.lowerRpm + ' U/min' +
-          (b.upperRpm > b.lowerRpm ? ' (Topspin)' :
-           b.lowerRpm > b.upperRpm ? ' (Rückspin)' : ' (kein Spin)');
-      }
-
-      function pbRenderChips() {
-        pbEls.chips.innerHTML = '';
-        pbDrill.forEach((b, i) => {
-          const chip = document.createElement('span');
-          chip.className = 'pb-chip';
-          const spin = b.upperRpm > b.lowerRpm ? 'Topspin' : b.lowerRpm > b.upperRpm ? 'Rückspin' : 'flat';
-          chip.append(document.createTextNode(
-            b.upperRpm + '/' + b.lowerRpm + ' U/min · ' + spin + ' · ' + b.repetitions + '×'));
-          const del = document.createElement('button');
-          del.textContent = '×';
-          del.title = 'Entfernen';
-          del.onclick = () => { pbDrill.splice(i, 1); pbRenderChips(); };
-          chip.append(del);
-          pbEls.chips.append(chip);
-        });
-        pbEls.btnPlay.disabled = !(pbState === 'standby' && pbDrill.length > 0);
-      }
-
-      async function pbTestBall() {
-        if (pbState !== 'standby') return;
-        pbSetError('');
-        try {
-          await pbSend(pbEncodeDrill([{ ...pbCurrentBall(1), repetitions: 1 }], PB_DRILL_MODE.combos, 1, false),
-                       'Testball');
-          pbDrillStarted = true;
-          pbSetState('playing');
-          pbSetProgress('Testball läuft …');
-          ensureTrackingStarted();
-        } catch (err) { pbSetError(err.message); }
-      }
-
-      async function pbPlayDrill() {
-        if (pbState !== 'standby' || pbDrill.length === 0 || pbDrill.length > 9) return;
-        pbSetError('');
-        const kind = pbEls.mode.value;
-        const amount = kind === 'endless' ? 0 : pbClamp(parseInt(pbEls.amount.value) || 1, 1, 65535);
-        try {
-          await pbSend(pbEncodeDrill(pbDrill, PB_DRILL_MODE[kind], amount, pbEls.random.checked),
-                       'Drill starten (' + pbDrill.length + ' Bälle)');
-          pbDrillStarted = true;
-          pbSetState('playing');
-          pbSetProgress('Gestartet …');
-          ensureTrackingStarted();
-        } catch (err) { pbSetError(err.message); }
-      }
-
-      async function pbControl(name, label) {
-        pbSetError('');
-        try {
-          await pbSend(pbEncodeControl(PB_CONTROL[name]), label);
-          if (name === 'stop')   { pbDrillStarted = false; pbSetState('standby'); pbSetProgress(''); }
-          if (name === 'pause')  pbSetState('paused');
-          if (name === 'resume') pbSetState('playing');
-        } catch (err) { pbSetError(err.message); }
-      }
-
-      pbEls.btnConnect.onclick = pbConnect;
-      pbEls.btnDisconnect.onclick = pbDisconnect;
-      pbEls.btnTest.onclick = pbTestBall;
-      pbEls.btnAdd.onclick = () => {
-        if (pbDrill.length >= 9) { pbSetError('Maximal 9 Bälle pro Drill.'); return; }
-        pbSetError('');
-        pbDrill.push(pbCurrentBall(parseInt(pbEls.reps.value)));
-        pbRenderChips();
-      };
-      pbEls.btnPlay.onclick = pbPlayDrill;
-      pbEls.btnPause.onclick = () => pbControl('pause', 'Pause');
-      pbEls.btnResume.onclick = () => pbControl('resume', 'Weiter');
-      pbEls.btnStop.onclick = () => pbControl('stop', 'Stopp');
-      pbEls.mode.onchange = () => { pbEls.amount.hidden = pbEls.mode.value === 'endless'; };
-      for (const el of [pbEls.tempo, pbEls.spin, pbEls.height, pbEls.drop, pbEls.freq, pbEls.reps]) {
-        el.oninput = pbRefreshLabels;
-      }
-      pbRefreshLabels();
-      pbRenderChips();
-      pbSetState('disconnected');
-
-      // =======================================================================
       // 13. MODALS, SETTINGS & HISTORY WIRING
       // =======================================================================
       function openModal(modal) {
@@ -3047,6 +2598,7 @@
       });
 
       btnAutoTable.addEventListener('click', runAutoTableDetection);
+      $('btnAutodetect').addEventListener('click', startAutodetect);
 
       function setEditMode(on) {
         isEditingZones = on;
@@ -3083,8 +2635,7 @@
         updateHUD();
       });
 
-      $('btnResetOnly').addEventListener('click', () => {
-        stats.launched = 0; stats.hits = 0; stats.streak = 0;
+      $('btnResetOnly').addEventListener('click', () => {        stats.launched = 0; stats.hits = 0; stats.streak = 0;
         stats.topSpeedKmh = 0;
         roundActive = false;
         roundEnded = false;
