@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pandemic – Online Brettspiel</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel2: #1c2330;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --danger: #ff6b6b;
+    --ok: #3fb950;
+    --c-blue: #4dabf7;
+    --c-yellow: #ffd43b;
+    --c-black: #9aa0a8;
+    --c-red: #ff6b6b;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+    background: radial-gradient(1200px 600px at 50% -10%, #14263f 0%, var(--bg) 55%) fixed, var(--bg);
+    color: var(--text);
+    overflow: hidden;
+  }
+  #app { display: flex; flex-direction: column; height: 100vh; }
+  header {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    padding: 10px 18px; border-bottom: 1px solid var(--border); background: rgba(13,17,23,.85);
+    backdrop-filter: blur(6px); z-index: 5;
+  }
+  header h1 {
+    font-size: 1.25rem; letter-spacing: .12em; font-weight: 800;
+    background: linear-gradient(90deg, #ff6b6b, #ffa94d, #ffd43b, #69db7c, #4dabf7);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .chip {
+    font-size: .78rem; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--panel); color: var(--muted); white-space: nowrap;
+  }
+  .chip b { color: var(--text); }
+  .chip.danger { color: var(--danger); border-color: rgba(255,107,107,.4); }
+  .chip.ok { color: var(--ok); border-color: rgba(63,185,80,.4); }
+  #main { display: flex; flex: 1; min-height: 0; }
+  #mapWrap { flex: 1; position: relative; min-width: 0; }
+  #map { width: 100%; height: 100%; display: block; }
+  #side {
+    width: 370px; min-width: 370px; border-left: 1px solid var(--border);
+    background: var(--panel); display: flex; flex-direction: column; overflow-y: auto;
+  }
+  .box { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+  .box h3 { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 8px; }
+  #playerBox .pname { font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  #playerBox .role { font-size: .82rem; color: var(--muted); margin-top: 2px; }
+  #playerBox .actions { margin-top: 8px; font-size: .85rem; }
+  #playerBox .actions b { color: var(--accent); }
+  #actionBtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  button {
+    font: inherit; font-size: .85rem; font-weight: 600; color: var(--text);
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 10px; cursor: pointer; transition: border-color .12s, background .12s, transform .1s;
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+  button:disabled { opacity: .38; cursor: not-allowed; }
+  button.primary { background: rgba(88,166,255,.15); border-color: rgba(88,166,255,.5); color: var(--accent); }
+  button.warn { background: rgba(255,107,107,.12); border-color: rgba(255,107,107,.45); color: var(--danger); }
+  button.full { grid-column: 1 / -1; }
+  #hand { display: flex; flex-wrap: wrap; gap: 6px; }
+  .card {
+    font-size: .72rem; padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel2); cursor: pointer; user-select: none; transition: transform .1s, border-color .12s;
+  }
+  .card:hover { transform: translateY(-2px); }
+  .card.sel { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(88,166,255,.35); }
+  .card.discard-mark { border-color: var(--danger); box-shadow: 0 0 0 2px rgba(255,107,107,.35); text-decoration: line-through; }
+  .card .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .card.epid { border-color: rgba(63,185,80,.5); color: var(--ok); }
+  #stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: .8rem; }
+  #stats .row { display: flex; justify-content: space-between; background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; }
+  #log { font-size: .78rem; line-height: 1.5; max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+  #log div { color: var(--muted); }
+  #log div:first-child { color: var(--text); }
+  #log .bad { color: var(--danger); }
+  #log .good { color: var(--ok); }
+  #banner {
+    display: none; padding: 8px 14px; background: rgba(210,153,34,.12); border-bottom: 1px solid rgba(210,153,34,.4);
+    color: #d29922; font-size: .85rem; font-weight: 600;
+  }
+  #overlay {
+    position: fixed; inset: 0; background: rgba(5,8,12,.82); backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center; z-index: 50;
+  }
+  #overlay.hidden { display: none; }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+    padding: 36px 40px; max-width: 520px; width: calc(100% - 40px); text-align: center;
+    box-shadow: 0 24px 80px rgba(0,0,0,.6);
+  }
+  .modal h2 {
+    font-size: 2.2rem; letter-spacing: .18em; font-weight: 900; margin-bottom: 10px;
+    background: linear-gradient(90deg, #ff6b6b, #ffa94d, #ffd43b, #69db7c, #4dabf7);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .modal p { color: var(--muted); font-size: .95rem; line-height: 1.55; margin-bottom: 18px; }
+  .modal select {
+    font: inherit; font-size: .95rem; width: 100%; padding: 10px; margin-bottom: 16px;
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 10px;
+  }
+  .modal button { font-size: 1.05rem; padding: 12px 28px; }
+  #popup {
+    display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+    z-index: 40; min-width: 280px; max-width: 420px; box-shadow: 0 16px 60px rgba(0,0,0,.6);
+  }
+  #popup h4 { margin-bottom: 10px; font-size: .95rem; }
+  #popup .pop-btns { display: flex; flex-direction: column; gap: 8px; }
+  #popup .close { margin-top: 10px; width: 100%; }
+  .city-dot { transition: r .12s; cursor: default; }
+  .city-dot.clickable { cursor: pointer; }
+  .city-dot.clickable:hover { filter: brightness(1.4); }
+  .edge { stroke: #33415a; stroke-width: 1.6; }
+  .cube { transform-box: fill-box; transform-origin: center; animation: pop .3s ease; }
+  @keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.35); } 100% { transform: scale(1); } }
+  .ring { fill: none; stroke: var(--danger); stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: ring .8s ease-out forwards; pointer-events: none; }
+  @keyframes ring { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(2.6); opacity: 0; } }
+  .flash-city { animation: cityflash .8s ease; }
+  @keyframes cityflash { 0%,60% { filter: brightness(2.2) drop-shadow(0 0 8px #ff6b6b); } 100% { filter: none; } }
+  .city-label { font-size: 8.5px; fill: #aab4c0; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: rgba(13,17,23,.85); stroke-width: 3px; }
+  .token { transition: none; pointer-events: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
+  @media (max-width: 900px) {
+    #main { flex-direction: column; }
+    #side { width: 100%; min-width: 0; border-left: none; border-top: 1px solid var(--border); max-height: 46vh; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>PANDEMIC</h1>
+    <span class="chip">Infektionsrate: <b id="stRate">2</b></span>
+    <span class="chip danger">Ausbrüche: <b id="stOutbreak">0</b>/8</span>
+    <span class="chip">Kartenstapelt: <b id="stDeck">0</b></span>
+    <span class="chip">Zug: <b id="stTurn">–</b></span>
+    <span class="chip ok" id="stCures">Heilmittel: 0/4</span>
+  </header>
+  <div id="banner"></div>
+  <div id="main">
+    <div id="mapWrap">
+      <svg id="map" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+    <aside id="side">
+      <div class="box" id="playerBox"></div>
+      <div class="box">
+        <h3>Aktionen</h3>
+        <div id="actionBtns"></div>
+      </div>
+      <div class="box">
+        <h3>Handkarten</h3>
+        <div id="hand"></div>
+      </div>
+      <div class="box">
+        <h3>Spielstand</h3>
+        <div id="stats"></div>
+      </div>
+      <div class="box" style="flex:1">
+        <h3>Protokoll</h3>
+        <div id="log"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+<div id="popup"></div>
+<div id="overlay">
+  <div class="modal" id="overlayContent"></div>
+</div>
+
+<script>
+const COLORS = { blue:'#4dabf7', yellow:'#ffd43b', black:'#9aa0a8', red:'#ff6b6b' };
+const COLOR_NAMES = { blue:'Blau', yellow:'Gelb', black:'Schwarz', red:'Rot' };
+const RATE_STEPS = [2,2,2,3,3,4,4];
+
+const CITIES = [
+  { n:'San Francisco', c:'blue', x:88, y:198, nb:['Chicago','Los Angeles','Tokyo','Manila'] },
+  { n:'Chicago', c:'blue', x:222, y:162, nb:['San Francisco','Los Angeles','Mexico City','Atlanta','Montreal'] },
+  { n:'Montreal', c:'blue', x:272, y:132, nb:['Chicago','New York','Washington'] },
+  { n:'New York', c:'blue', x:294, y:172, nb:['Montreal','Washington','London','Madrid'] },
+  { n:'Washington', c:'blue', x:284, y:208, nb:['Atlanta','Montreal','New York','Miami'] },
+  { n:'Atlanta', c:'blue', x:243, y:232, nb:['Chicago','Washington','Miami'] },
+  { n:'Los Angeles', c:'blue', x:112, y:244, nb:['San Francisco','Chicago','Mexico City','Sydney'] },
+  { n:'Mexico City', c:'blue', x:192, y:284, nb:['Los Angeles','Chicago','Miami','Bogotá','Lima'] },
+  { n:'Miami', c:'blue', x:258, y:268, nb:['Atlanta','Washington','Mexico City','Bogotá','São Paulo'] },
+  { n:'London', c:'blue', x:444, y:122, nb:['New York','Madrid','Paris','Essen'] },
+  { n:'Essen', c:'blue', x:492, y:112, nb:['London','Paris','Milan','St. Petersburg','Kiev'] },
+  { n:'Paris', c:'blue', x:464, y:158, nb:['London','Madrid','Algiers','Essen','Milan'] },
+  { n:'Madrid', c:'blue', x:434, y:194, nb:['London','New York','Paris','Algiers','São Paulo'] },
+  { n:'Milan', c:'blue', x:506, y:152, nb:['Essen','Paris','Istanbul'] },
+  { n:'St. Petersburg', c:'blue', x:556, y:92, nb:['Essen','Moscow','Istanbul','Kiev'] },
+  { n:'Bogotá', c:'yellow', x:274, y:328, nb:['Mexico City','Miami','São Paulo','Lima','Buenos Aires'] },
+  { n:'Lima', c:'yellow', x:252, y:394, nb:['Mexico City','Bogotá','Santiago'] },
+  { n:'Santiago', c:'yellow', x:262, y:456, nb:['Lima'] },
+  { n:'Buenos Aires', c:'yellow', x:322, y:456, nb:['Bogotá','São Paulo'] },
+  { n:'São Paulo', c:'yellow', x:356, y:414, nb:['Bogotá','Buenos Aires','Madrid','Lagos','Miami'] },
+  { n:'Lagos', c:'yellow', x:452, y:316, nb:['São Paulo','Khartoum','Kinshasa','Algiers'] },
+  { n:'Algiers', c:'yellow', x:476, y:236, nb:['Madrid','Paris','Istanbul','Cairo','Lagos','Khartoum'] },
+  { n:'Khartoum', c:'yellow', x:542, y:286, nb:['Lagos','Kinshasa','Cairo','Riyadh','Johannesburg','Algiers'] },
+  { n:'Kinshasa', c:'yellow', x:506, y:356, nb:['Lagos','Khartoum','Johannesburg'] },
+  { n:'Johannesburg', c:'yellow', x:546, y:446, nb:['Kinshasa','Khartoum'] },
+  { n:'Moscow', c:'black', x:612, y:102, nb:['St. Petersburg','Istanbul','Tehran'] },
+  { n:'Kiev', c:'black', x:596, y:144, nb:['Essen','St. Petersburg','Istanbul','Baghdad'] },
+  { n:'Istanbul', c:'black', x:568, y:182, nb:['St. Petersburg','Moscow','Kiev','Baghdad','Cairo','Algiers','Milan'] },
+  { n:'Baghdad', c:'black', x:614, y:226, nb:['Kiev','Istanbul','Cairo','Riyadh','Tehran'] },
+  { n:'Cairo', c:'black', x:550, y:256, nb:['Algiers','Khartoum','Istanbul','Baghdad','Riyadh'] },
+  { n:'Riyadh', c:'black', x:612, y:272, nb:['Cairo','Baghdad','Khartoum'] },
+  { n:'Tehran', c:'black', x:648, y:196, nb:['Moscow','Baghdad','Delhi','Karachi'] },
+  { n:'Karachi', c:'black', x:668, y:256, nb:['Tehran','Delhi','Mumbai'] },
+  { n:'Delhi', c:'black', x:708, y:256, nb:['Tehran','Karachi','Mumbai','Kolkata','Chennai'] },
+  { n:'Mumbai', c:'black', x:676, y:312, nb:['Delhi','Karachi','Chennai'] },
+  { n:'Chennai', c:'black', x:716, y:362, nb:['Mumbai','Delhi','Kolkata','Bangkok','Jakarta'] },
+  { n:'Kolkata', c:'black', x:748, y:292, nb:['Delhi','Chennai','Bangkok','Hong Kong'] },
+  { n:'Beijing', c:'red', x:792, y:164, nb:['Shanghai','Seoul'] },
+  { n:'Seoul', c:'red', x:848, y:186, nb:['Beijing','Tokyo','Shanghai'] },
+  { n:'Tokyo', c:'red', x:898, y:210, nb:['Seoul','Osaka','Shanghai','San Francisco','Manila'] },
+  { n:'Osaka', c:'red', x:878, y:246, nb:['Tokyo','Taipei'] },
+  { n:'Shanghai', c:'red', x:796, y:226, nb:['Beijing','Seoul','Tokyo','Hong Kong','Taipei'] },
+  { n:'Hong Kong', c:'red', x:766, y:286, nb:['Shanghai','Taipei','Bangkok','Manila','Ho Chi Minh City','Kolkata'] },
+  { n:'Taipei', c:'red', x:822, y:306, nb:['Shanghai','Hong Kong','Manila','Osaka'] },
+  { n:'Bangkok', c:'red', x:750, y:342, nb:['Hong Kong','Kolkata','Chennai','Ho Chi Minh City','Jakarta'] },
+  { n:'Ho Chi Minh City', c:'red', x:786, y:356, nb:['Hong Kong','Bangkok','Manila','Jakarta'] },
+  { n:'Manila', c:'red', x:846, y:342, nb:['San Francisco','Tokyo','Taipei','Hong Kong','Ho Chi Minh City','Sydney'] },
+  { n:'Jakarta', c:'red', x:786, y:426, nb:['Chennai','Bangkok','Ho Chi Minh City','Sydney'] },
+  { n:'Sydney', c:'red', x:876, y:470, nb:['Los Angeles','Jakarta','Manila'] }
+];
+const cityByName = {};
+CITIES.forEach(c => cityByName[c.n] = c);
+
+const ROLES = {
+  medic:        { name:'Krisenmanager',            color:'#3fb950', desc:'Behandelt alle Würfel einer Farbe auf einmal.' },
+  scientist:    { name:'Wissenschaftlerin',         color:'#d2a8ff', desc:'Braucht nur 4 Stadtkarten für ein Heilmittel.' },
+  dispatcher:   { name:'Logistiker',                color:'#ff8787', desc:'Kann andere Spielfiguren zu seiner Stadt bringen.' },
+  researcher:   { name:'Forscherin',                color:'#ffa94d', desc:'Kann beliebige Karten an Mitspieler in ihrer Stadt geben/nehmen.' },
+  quarantine:   { name:'Quarantäne-Spezialistin',   color:'#63e6be', desc:'Schützt ihre Stadt und Nachbarstädte vor Infektionen und Ausbrüchen.' },
+  ops:          { name:'Betriebsexperte',          color:'#74c0fc', desc:'Baut Forschungszentren ohne Stadtkarte.' },
+  contingency:  { name:'Sanitäter',                 color:'#ffd43b', desc:'Kann einmal pro Zug eine abgelegte Karte zurückholen.' }
+};
+const PLAYER_COLORS = ['#ff6b6b', '#4dabf7', '#ffd43b', '#69db7c'];
+const CONTINENTS = [
+  'M55,95 C90,55 160,45 230,50 C270,53 295,65 300,85 C305,105 290,115 295,130 C300,145 285,155 280,170 C275,185 260,190 255,205 C250,220 235,225 228,215 C220,205 225,190 215,185 C205,180 200,195 190,205 C180,215 170,230 160,225 C150,220 155,205 145,195 C135,185 120,190 110,175 C100,160 105,145 90,135 C75,125 60,115 55,95 Z',
+  'M255,260 C275,255 295,265 300,285 C305,305 295,325 290,345 C285,365 280,385 285,405 C290,425 285,445 275,460 C265,475 255,470 250,455 C245,440 250,420 245,400 C240,380 230,365 228,345 C226,325 235,305 240,290 C243,275 248,263 255,260 Z',
+  'M330,40 C350,32 375,35 385,45 C395,55 385,68 370,70 C355,72 338,65 330,55 Z',
+  'M470,95 C490,85 515,82 535,90 C550,96 555,108 548,118 C540,128 525,128 515,138 C505,148 495,150 485,145 C475,140 478,128 468,122 C458,116 460,103 470,95 Z',
+  'M470,180 C495,170 525,175 545,190 C560,202 565,220 558,240 C551,260 545,280 548,300 C551,320 540,340 525,352 C510,364 495,360 488,345 C481,330 485,310 478,295 C471,280 460,265 462,245 C464,225 455,205 460,192 C463,184 465,182 470,180 Z',
+  'M560,80 C600,60 660,50 720,55 C780,60 840,70 880,90 C905,102 910,120 895,132 C880,144 860,142 845,152 C830,162 830,178 815,185 C800,192 785,185 770,190 C755,195 745,208 730,205 C715,202 712,188 700,185 C688,182 680,192 668,188 C656,184 658,170 645,168 C632,166 625,175 612,170 C599,165 602,150 590,145 C578,140 575,128 565,120 C555,112 550,95 560,80 Z',
+  'M890,178 C900,172 911,182 906,193 C901,204 888,204 885,194 C882,186 884,182 890,178 Z',
+  'M758,330 C778,324 804,329 815,340 C821,349 810,356 794,354 C778,352 763,346 758,338 Z',
+  'M828,400 C853,389 885,394 901,411 C913,427 906,449 888,459 C869,469 844,466 832,452 C820,439 819,415 828,400 Z',
+  'M922,468 C930,463 938,470 935,479 C932,488 922,488 919,480 C917,473 918,471 922,468 Z'
+];
+
+let state = null;
+let selectedCard = null;
+let pendingDiscards = new Set();
+let discardResolver = null;
+
+const $ = id => document.getElementById(id);
+const svgNS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(svgNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function log(msg, cls) {
+  const d = document.createElement('div');
+  if (cls) d.className = cls;
+  d.textContent = msg;
+  const box = $('log');
+  box.prepend(d);
+  while (box.children.length > 120) box.lastChild.remove();
+}
+function cur() { return state.players[state.current]; }
+function tokenOffset(id) { return { dx: (id % 2 === 0 ? -11 : 11), dy: (id < 2 ? -11 : 11) }; }
+
+function newGame(humanRole) {
+  const cities = {};
+  CITIES.forEach(c => cities[c.n] = { ...c, cubes: { blue: 0, yellow: 0, black: 0, red: 0 }, station: false });
+  const playerDeck = shuffle(CITIES.map(c => c.n).concat(Array(6).fill('EPIDEMIE')));
+  const infectionDeck = shuffle(CITIES.map(c => c.n));
+  const infectionDiscard = [];
+  const playerDiscard = [];
+  state = {
+    cities, playerDeck, infectionDeck, infectionDiscard, playerDiscard,
+    players: [], current: 0, rateIndex: 0, outbreaks: 0,
+    cubesLeft: { blue: 24, yellow: 24, black: 24, red: 24 },
+    cures: { blue: false, yellow: false, black: false, red: false },
+    phase: 'actions', lose: null, win: false, busy: false, log: []
+  };
+  const roleKeys = Object.keys(ROLES).filter(r => r !== humanRole);
+  shuffle(roleKeys);
+  const roles = [humanRole, roleKeys[0], roleKeys[1], roleKeys[2]];
+  for (let i = 0; i < 4; i++) {
+    state.players.push({
+      id: i, name: i === 0 ? 'Du' : 'Bot ' + i, isAI: i !== 0,
+      role: roles[i], color: PLAYER_COLORS[i], city: 'Atlanta', hand: [], actionsLeft: 4, contingencyUsed: false
+    });
+  }
+  for (let i = 0; i < 3; i++) { const n = infectionDeck.pop(); infectionDiscard.push(n); addCube(state, n, cities[n].c, true); }
+  for (let i = 0; i < 3; i++) { const n = infectionDeck.pop(); infectionDiscard.push(n); addCube(state, n, cities[n].c, true); addCube(state, n, cities[n].c, true); }
+  for (let i = 0; i < 3; i++) { const n = infectionDeck.pop(); infectionDiscard.push(n); addCube(state, n, cities[n].c, true); addCube(state, n, cities[n].c, true); addCube(state, n, cities[n].c, true); }
+  for (const p of state.players) { drawPlayerCard(state, p); drawPlayerCard(state, p); }
+  state.players[0].city = 'Atlanta';
+  log('Spiel gestartet. 9 Städte initial infiziert. Finde alle 4 Heilmittel!');
+  render();
+}
+
+function addCube(st, name, color, initial) {
+  const city = st.cities[name];
+  if (st.cures[color]) return false;
+  if (city.cubes[color] >= 3) {
+    if (!initial) outbreak(st, name, color);
+    return false;
+  }
+  if (st.cubesLeft[color] <= 0) { st.lose = 'Würfel'; return false; }
+  city.cubes[color]++;
+  st.cubesLeft[color]--;
+  return true;
+}
+function isProtected(st, name) {
+  if (st.players.some(p => p.role === 'quarantine' && p.city === name)) return true;
+  return st.cities[name].nb.some(n => st.players.some(p => p.role === 'quarantine' && p.city === n));
+}
+function outbreak(st, name, color) {
+  if (isProtected(st, name)) { log(`Ausbruch in ${name} durch Quarantäne verhindert.`, 'good'); return; }
+  st.outbreaks++;
+  log(`☣ Ausbruch in ${name}! (${st.outbreaks}/8)`, 'bad');
+  flashCity(name);
+  if (st.outbreaks >= 8) { st.lose = 'Ausbrüche'; return; }
+  for (const nb of st.cities[name].nb) {
+    if (st.lose) return;
+    addCube(st, nb, color, false);
+  }
+}
+function flashCity(name) {
+  const c = state.cities[name];
+  const g = document.querySelector('#map .city-g[data-n="' + name + '"]');
+  if (g) { g.classList.remove('flash-city'); void g.getBoundingClientRect(); g.classList.add('flash-city'); }
+  const ring = el('circle', { cx: c.x, cy: c.y, r: 12, class: 'ring' }, $('fxLayer'));
+  setTimeout(() => ring.remove(), 850);
+}
+function drawPlayerCard(st, p) {
+  if (st.playerDeck.length === 0) { st.lose = 'Karten'; return; }
+  const card = st.playerDeck.pop();
+  if (card === 'EPIDEMIE') {
+    st.playerDiscard.push(card);
+    log(`😱 Epidemie! Infektionsrate steigt.`, 'bad');
+    st.rateIndex = Math.min(st.rateIndex + 1, RATE_STEPS.length - 1);
+    if (st.infectionDeck.length) {
+      const n = st.infectionDeck.pop();
+      st.infectionDiscard.push(n);
+      addCube(st, n, st.cities[n].c, false);
+      addCube(st, n, st.cities[n].c, false);
+      addCube(st, n, st.cities[n].c, false);
+    }
+    shuffle(st.infectionDiscard);
+    st.infectionDeck = st.infectionDeck.concat(st.infectionDiscard);
+    st.infectionDiscard = [];
+  } else {
+    p.hand.push(card);
+    log(`${p.name} zieht: ${card}`);
+  }
+}
+function countColor(p, color) {
+  return p.hand.filter(c => c !== 'EPIDEMIE' && cityByName[c].c === color).length;
+}
+function cureNeed(p) { return p.role === 'scientist' ? 4 : 5; }
+function eligibleCureColors(p) {
+  const city = state.cities[p.city];
+  if (!city.station) return [];
+  return Object.keys(COLORS).filter(c => !state.cures[c] && countColor(p, c) >= cureNeed(p));
+}
+function canCureNow(p) { return eligibleCureColors(p).length > 0; }
+function doCure(p, color) {
+  const need = cureNeed(p);
+  let removed = 0;
+  p.hand = p.hand.filter(c => {
+    if (removed < need && c !== 'EPIDEMIE' && cityByName[c].c === color) { removed++; state.playerDiscard.push(c); return false; }
+    return true;
+  });
+  state.cures[color] = true;
+  for (const n in state.cities) state.cities[n].cubes[color] = 0;
+  log(`💉 Heilmittel für ${COLOR_NAMES[color]} entdeckt!`, 'good');
+  if (Object.values(state.cures).every(Boolean)) { state.win = true; }
+  spendAction();
+}
+function spendAction() {
+  const p = cur();
+  p.actionsLeft--;
+  selectedCard = null;
+  render();
+  if (state.win || state.lose) { finish(); return; }
+  if (p.actionsLeft <= 0 && !p.isAI) endTurn();
+}
+function treatColor(p, color) {
+  const city = state.cities[p.city];
+  if (city.cubes[color] > 0) {
+    if (p.role === 'medic') { city.cubes[color] = 0; log(`${p.name} behandelt alle ${COLOR_NAMES[color]}-Würfel in ${p.city}.`, 'good'); }
+    else { city.cubes[color]--; log(`${p.name} behandelt einen ${COLOR_NAMES[color]}-Würfel in ${p.city}.`); }
+  }
+  spendAction();
+}
+function buildStation(p) {
+  const city = state.cities[p.city];
+  if (city.station) return;
+  if (p.role !== 'ops') {
+    const idx = p.hand.indexOf(p.city);
+    if (idx === -1) return;
+    state.playerDiscard.push(p.hand.splice(idx, 1)[0]);
+  }
+  city.station = true;
+  log(`${p.name} errichtet ein Forschungszentrum in ${p.city}.`, 'good');
+  spendAction();
+}
+async function movePlayer(p, from, to) {
+  const fc = state.cities[from], tc = state.cities[to];
+  const off = tokenOffset(p.id);
+  const token = document.getElementById('token-' + p.id);
+  if (!token) { p.city = to; render(); return; }
+  const x0 = fc.x + off.dx, y0 = fc.y + off.dy, x1 = tc.x + off.dx, y1 = tc.y + off.dy;
+  await new Promise(res => {
+    const t0 = performance.now(), dur = 520;
+    function step(t) {
+      const k = Math.min(1, (t - t0) / dur);
+      const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      token.setAttribute('transform', `translate(${x0 + (x1 - x0) * e},${y0 + (y1 - y0) * e})`);
+      if (k < 1) requestAnimationFrame(step); else res();
+    }
+    requestAnimationFrame(step);
+  });
+  p.city = to;
+}
+async function doMove(p, to, cardIdx) {
+  const from = p.city;
+  if (cardIdx !== null && cardIdx !== undefined) {
+    state.playerDiscard.push(p.hand.splice(cardIdx, 1)[0]);
+  }
+  log(`${p.name} bewegt sich nach ${to}.`);
+  await movePlayer(p, from, to);
+  spendAction();
+}
+function shareKnowledge(p, other, give) {
+  const cityName = p.city;
+  if (give) {
+    const idx = p.hand.indexOf(cityName);
+    if (idx === -1) return;
+    other.hand.push(p.hand.splice(idx, 1)[0]);
+    log(`${p.name} gibt ${other.name} die Karte ${cityName}.`, 'good');
+  } else {
+    const idx = other.hand.indexOf(cityName);
+    if (idx === -1) return;
+    p.hand.push(other.hand.splice(idx, 1)[0]);
+    log(`${p.name} erhält von ${other.name} die Karte ${cityName}.`, 'good');
+  }
+  spendAction();
+}
+
+async function endTurn() {
+  if (state.busy) return;
+  state.busy = true;
+  const p = cur();
+  state.phase = 'nachschub';
+  render();
+  log(`— Nachschubphase: ${p.name} zieht 2 Karten —`);
+  await sleep(450);
+  for (let i = 0; i < 2 && !state.lose; i++) { drawPlayerCard(state, p); await sleep(350); }
+  render();
+  if (p.hand.length > 7) {
+    if (p.isAI) {
+      while (p.hand.length > 7) state.playerDiscard.push(p.hand.splice(Math.floor(Math.random() * p.hand.length), 1)[0]);
+      log(`${p.name} wirft Karten ab (Handlimit 7).`);
+    } else {
+      await humanDiscardPhase(p);
+    }
+  }
+  if (state.lose) { state.busy = false; finish(); return; }
+  state.phase = 'infektion';
+  render();
+  log(`— Infektionsphase (${RATE_STEPS[state.rateIndex]} Städte) —`);
+  await sleep(450);
+  for (let i = 0; i < RATE_STEPS[state.rateIndex] && !state.lose; i++) {
+    if (!state.infectionDeck.length) break;
+    const n = state.infectionDeck.pop();
+    state.infectionDiscard.push(n);
+    const color = state.cities[n].c;
+    if (isProtected(state, n)) log(`🛡 ${n} durch Quarantäne geschützt.`, 'good');
+    else {
+      log(`🦠 Infektion in ${n} (${COLOR_NAMES[color]})`, state.cities[n].cubes[color] >= 2 ? 'bad' : '');
+      addCube(state, n, color, false);
+    }
+    render();
+    await sleep(420);
+  }
+  if (state.lose || state.win) { state.busy = false; finish(); return; }
+  state.current = (state.current + 1) % state.players.length;
+  state.busy = false;
+  startTurn();
+}
+function startTurn() {
+  const p = cur();
+  p.actionsLeft = 4;
+  p.contingencyUsed = false;
+  selectedCard = null;
+  state.phase = 'aktionen';
+  log(`— Zug von ${p.name} (${ROLES[p.role].name}) —`);
+  render();
+  if (p.isAI) setTimeout(() => aiTurn(p), 600);
+}
+function humanDiscardPhase(p) {
+  return new Promise(res => {
+    discardResolver = res;
+    pendingDiscards = new Set();
+    state.phase = 'abwerfen';
+    render();
+  });
+}
+
+async function aiTurn(p) {
+  if (state.busy && state.phase !== 'aktionen') return;
+  state.busy = true;
+  while (p.actionsLeft > 0 && !state.lose && !state.win && state.phase === 'aktionen') {
+    await sleep(650);
+    if (state.lose || state.win || state.phase !== 'aktionen') break;
+    aiAct(p);
+    render();
+  }
+  state.busy = false;
+  if (!state.lose && !state.win) await endTurn();
+  else finish();
+}
+function bfsNextStep(from, target) {
+  if (from === target) return null;
+  const prev = { [from]: null };
+  const q = [from];
+  while (q.length) {
+    const n = q.shift();
+    for (const m of state.cities[n].nb) {
+      if (!(m in prev)) {
+        prev[m] = n;
+        if (m === target) {
+          let c = m;
+          while (prev[c] !== from) c = prev[c];
+          return c;
+        }
+        q.push(m);
+      }
+    }
+  }
+  return null;
+}
+function nearestDanger(from) {
+  const q = [from]; const seen = { [from]: true };
+  while (q.length) {
+    const n = q.shift();
+    const city = state.cities[n];
+    if (n !== from && Object.entries(city.cubes).some(([c, v]) => v >= 3 && !state.cures[c])) return n;
+    for (const m of city.nb) if (!seen[m]) { seen[m] = true; q.push(m); }
+  }
+  return null;
+}
+function aiAct(p) {
+  const city = state.cities[p.city];
+  const elig = eligibleCureColors(p);
+  if (elig.length) { doCure(p, elig[0]); return; }
+  const danger = Object.entries(city.cubes).filter(([c, n]) => n >= 3 && !state.cures[c]);
+  if (danger.length) { treatColor(p, danger[0][0]); return; }
+  if (!city.station && (p.role === 'ops' || p.hand.includes(p.city)) && Object.values(city.cubes).some(n => n > 0)) { buildStation(p); return; }
+  const target = nearestDanger(p.city);
+  if (target) {
+    const idx = p.hand.indexOf(target);
+    if (idx !== -1) { doMove(p, target, idx); return; }
+    const step = bfsNextStep(p.city, target);
+    if (step && city.nb.includes(step)) { doMove(p, step, null); return; }
+  }
+  const hurt = Object.entries(city.cubes).filter(([c, n]) => n > 0 && !state.cures[c]);
+  if (hurt.length) { hurt.sort((a, b) => b[1] - a[1]); treatColor(p, hurt[0][0]); return; }
+  if (p.role === 'contingency' && !p.contingencyUsed && state.playerDiscard.some(c => c !== 'EPIDEMIE')) {
+    const c = state.playerDiscard.filter(x => x !== 'EPIDEMIE').pop();
+    state.playerDiscard.splice(state.playerDiscard.indexOf(c), 1);
+    p.hand.push(c); p.contingencyUsed = true;
+    log(`${p.name} holt ${c} aus der Ablage zurück.`);
+    p.actionsLeft--; return;
+  }
+  const nb = city.nb;
+  doMove(p, nb[Math.floor(Math.random() * nb.length)], null);
+}
+
+function reachable(p) {
+  const city = state.cities[p.city];
+  const set = new Set(city.nb);
+  if (city.station) for (const n in state.cities) if (state.cities[n].station && n !== p.city) set.add(n);
+  const sel = selectedCard !== null ? p.hand[selectedCard] : null;
+  if (sel && sel !== 'EPIDEMIE') {
+    if (sel === p.city) { for (const n in state.cities) set.add(n); }
+    else set.add(sel);
+  }
+  set.delete(p.city);
+  return set;
+}
+
+function onCityClick(name) {
+  const p = cur();
+  if (!p || p.isAI || state.phase !== 'aktionen' || state.busy) return;
+  const set = reachable(p);
+  if (!set.has(name)) return;
+  let cardIdx = null;
+  const sel = selectedCard !== null ? p.hand[selectedCard] : null;
+  if (sel && sel !== 'EPIDEMIE' && (sel === name || sel === p.city)) cardIdx = selectedCard;
+  doMove(p, name, cardIdx);
+}
+
+function render() {
+  if (!state) return;
+  renderHeader();
+  renderMap();
+  renderSide();
+}
+function renderHeader() {
+  $('stRate').textContent = RATE_STEPS[state.rateIndex];
+  $('stOutbreak').textContent = state.outbreaks;
+  $('stDeck').textContent = state.playerDeck.length;
+  const p = cur();
+  $('stTurn').textContent = `${p.name} (${ROLES[p.role].name})`;
+  const cured = Object.values(state.cures).filter(Boolean).length;
+  $('stCures').textContent = `Heilmittel: ${cured}/4`;
+}
+function renderMap() {
+  const svg = $('map');
+  svg.innerHTML = '';
+  const defs = el('defs', {}, svg);
+  const grad = el('radialGradient', { id: 'bgGlow', cx: '50%', cy: '38%', r: '75%' }, defs);
+  el('stop', { offset: '0%', 'stop-color': '#16324f' }, grad);
+  el('stop', { offset: '100%', 'stop-color': '#0d1117' }, grad);
+  el('rect', { x: 0, y: 0, width: 1000, height: 560, fill: 'url(#bgGlow)' }, svg);
+  for (const d of CONTINENTS) el('path', { d, fill: '#1b2531', stroke: '#2c3a4d', 'stroke-width': 1 }, svg);
+  const edgeLayer = el('g', {}, svg);
+  const drawn = new Set();
+  for (const c of CITIES) {
+    for (const n of c.nb) {
+      const key = [c.n, n].sort().join('|');
+      if (drawn.has(key)) continue;
+      drawn.add(key);
+      const o = cityByName[n];
+      el('line', { x1: c.x, y1: c.y, x2: o.x, y2: o.y, class: 'edge' }, edgeLayer);
+    }
+  }
+  const reach = (!cur().isAI && state.phase === 'aktionen' && !state.busy) ? reachable(cur()) : new Set();
+  const cityLayer = el('g', {}, svg);
+  for (const c of CITIES) {
+    const st = state.cities[c.n];
+    const g = el('g', { class: 'city-g', 'data-n': c.n, transform: `translate(${c.x},${c.y})` }, cityLayer);
+    const clickable = reach.has(c.n);
+    const dot = el('circle', {
+      r: clickable ? 12 : 9, fill: COLORS[c.c], stroke: clickable ? '#ffffff' : '#0d1117',
+      'stroke-width': clickable ? 3 : 2, class: 'city-dot' + (clickable ? ' clickable' : '')
+    }, g);
+    if (clickable) {
+      dot.addEventListener('click', () => onCityClick(c.n));
+      el('circle', { r: 17, fill: 'none', stroke: COLORS[c.c], 'stroke-width': 2, opacity: .55, class: 'pulse' }, g);
+    }
+    if (st.station) {
+      el('rect', { x: 9, y: -19, width: 15, height: 15, rx: 3, fill: '#e6edf3', stroke: '#0d1117', 'stroke-width': 1.5 }, g);
+      el('line', { x1: 12, y1: -11.5, x2: 21, y2: -11.5, stroke: '#0d1117', 'stroke-width': 2.4 }, g);
+      el('line', { x1: 16.5, y1: -16, x2: 16.5, y2: -7, stroke: '#0d1117', 'stroke-width': 2.4 }, g);
+    }
+    let ci = 0;
+    for (const color of ['blue', 'yellow', 'black', 'red']) {
+      const n = st.cubes[color];
+      for (let i = 0; i < n; i++) {
+        const ang = (ci / 6) * Math.PI * 2;
+        el('circle', {
+          cx: Math.cos(ang) * 13, cy: Math.sin(ang) * 13, r: 3.2,
+          fill: COLORS[color], stroke: '#0d1117', 'stroke-width': 1, class: 'cube'
+        }, g);
+        ci++;
+      }
+    }
+    const label = el('text', { x: 0, y: 26, class: 'city-label' }, g);
+    label.textContent = c.n;
+  }
+  el('g', { id: 'fxLayer' }, svg);
+  const tokLayer = el('g', {}, svg);
+  for (const p of state.players) {
+    const c = state.cities[p.city];
+    const off = tokenOffset(p.id);
+    const g = el('g', { id: 'token-' + p.id, class: 'token', transform: `translate(${c.x + off.dx},${c.y + off.dy})` }, tokLayer);
+    el('circle', { r: 9, fill: p.color, stroke: '#0d1117', 'stroke-width': 2.5 }, g);
+    const t = el('text', { y: 3.5, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, fill: '#0d1117' }, g);
+    t.textContent = p.id + 1;
+  }
+}
+function renderSide() {
+  const p = cur();
+  const role = ROLES[p.role];
+  $('playerBox').innerHTML = `
+    <h3>Am Zug</h3>
+    <div class="pname"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${p.color}"></span>${p.name}</div>
+    <div class="role">${role.name} — ${role.desc}</div>
+    <div class="role">Stadt: <b style="color:var(--text)">${p.city}</b></div>
+    <div class="actions">Aktionen: <b>${p.actionsLeft}</b> / 4</div>`;
+  const city = state.cities[p.city];
+  const humanTurn = !p.isAI && state.phase === 'aktionen' && !state.busy;
+  const btns = [];
+  const canTreat = humanTurn && Object.entries(city.cubes).some(([c, n]) => n > 0);
+  const canBuild = humanTurn && !city.station && (p.role === 'ops' || p.hand.includes(p.city));
+  const canCure = humanTurn && eligibleCureColors(p).length > 0;
+  const coLocated = state.players.filter(q => q !== p && q.city === p.city);
+  const canShare = humanTurn && coLocated.some(q => p.hand.includes(p.city) || q.hand.includes(p.city) || p.role === 'researcher' && q.hand.length);
+  const canContingency = humanTurn && p.role === 'contingency' && !p.contingencyUsed && state.playerDiscard.some(c => c !== 'EPIDEMIE');
+  const canDispatch = humanTurn && p.role === 'dispatcher' && state.players.some(q => q !== p);
+  btns.push(`<button data-a="treat" ${canTreat ? '' : 'disabled'}>💊 Behandeln</button>`);
+  btns.push(`<button data-a="build" ${canBuild ? '' : 'disabled'}>🔬 Forschungszentrum</button>`);
+  btns.push(`<button data-a="cure" ${canCure ? '' : 'disabled'}>💉 Heilmittel</button>`);
+  btns.push(`<button data-a="share" ${canShare ? '' : 'disabled'}>🤝 Wissen teilen</button>`);
+  btns.push(`<button data-a="dispatch" ${canDispatch ? '' : 'disabled'}>🚁 Figur bewegen</button>`);
+  btns.push(`<button data-a="contingency" ${canContingency ? '' : 'disabled'}>🃏 Sanitäter-Karte</button>`);
+  btns.push(`<button data-a="end" class="primary full" ${humanTurn ? '' : 'disabled'}>⏭ Zug beenden</button>`);
+  $('actionBtns').innerHTML = btns.join('');
+  document.querySelectorAll('#actionBtns button').forEach(b => b.addEventListener('click', () => onAction(b.dataset.a)));
+  const hand = $('hand');
+  hand.innerHTML = '';
+  if (p.hand.length === 0) hand.innerHTML = '<span style="color:var(--muted);font-size:.8rem">Keine Karten auf der Hand.</span>';
+  p.hand.forEach((c, i) => {
+    const d = document.createElement('div');
+    if (c === 'EPIDEMIE') { d.className = 'card epid'; d.textContent = '😱 Epidemie'; }
+    else {
+      d.className = 'card' + (selectedCard === i ? ' sel' : '') + (pendingDiscards.has(i) ? ' discard-mark' : '');
+      d.innerHTML = `<span class="dot" style="background:${COLORS[cityByName[c].c]}"></span>${c}`;
+      d.addEventListener('click', () => onCardClick(i));
+    }
+    hand.appendChild(d);
+  });
+  const s = $('stats');
+  let html = '';
+  for (const c of ['blue', 'yellow', 'black', 'red']) {
+    html += `<div class="row"><span><span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${COLORS[c]};margin-right:6px"></span>${COLOR_NAMES[c]}</span><span>Würfel ${state.cubesLeft[c]} · ${state.cures[c] ? '✅ geheilt' : '❌'}</span></div>`;
+  }
+  s.innerHTML = html;
+  const banner = $('banner');
+  if (state.phase === 'abwerfen' && !p.isAI) {
+    banner.style.display = 'block';
+    const need = p.hand.length - 7;
+    banner.innerHTML = `⚠ Handkartenlimit: ${p.hand.length}/7 — bitte ${need} Karte(n) auswählen und abwerfen. <button id="confirmDiscard" ${pendingDiscards.size === need ? '' : 'disabled'}>Abwerfen</button>`;
+    $('confirmDiscard').addEventListener('click', () => {
+      for (const i of [...pendingDiscards].sort((a, b) => b - a)) state.playerDiscard.push(p.hand.splice(i, 1)[0]);
+      log(`${p.name} wirft ${pendingDiscards.size} Karte(n) ab.`);
+      pendingDiscards = new Set();
+      state.phase = 'nachschub';
+      const r = discardResolver; discardResolver = null;
+      render();
+      if (r) r();
+    });
+  } else banner.style.display = 'none';
+}
+function onCardClick(i) {
+  const p = cur();
+  if (!p || p.isAI) return;
+  if (state.phase === 'abwerfen') {
+    if (pendingDiscards.has(i)) pendingDiscards.delete(i); else pendingDiscards.add(i);
+    render();
+    return;
+  }
+  if (state.phase !== 'aktionen') return;
+  selectedCard = selectedCard === i ? null : i;
+  render();
+}
+function onAction(a) {
+  const p = cur();
+  if (!p || p.isAI || state.phase !== 'aktionen' || state.busy) return;
+  const city = state.cities[p.city];
+  if (a === 'treat') {
+    const opts = Object.entries(city.cubes).filter(([c, n]) => n > 0);
+    if (opts.length === 1) treatColor(p, opts[0][0]);
+    else popup(`Würfel welcher Farbe behandeln?`, opts.map(([c]) =>
+      `<button data-c="${c}"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${COLORS[c]};margin-right:6px"></span>${COLOR_NAMES[c]}</button>`).join(''),
+      b => treatColor(p, b.dataset.c));
+  } else if (a === 'build') buildStation(p);
+  else if (a === 'cure') {
+    const elig = eligibleCureColors(p);
+    popup(`Heilmittel für welche Farbe? (${cureNeed(p)} Karten nötig)`, elig.map(c =>
+      `<button data-c="${c}"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${COLORS[c]};margin-right:6px"></span>${COLOR_NAMES[c]} (${countColor(p, c)} Karten)</button>`).join(''),
+      b => doCure(p, b.dataset.c));
+  } else if (a === 'share') {
+    const others = state.players.filter(q => q !== p && q.city === p.city);
+    let html = '';
+    for (const q of others) {
+      if (p.hand.includes(p.city)) html += `<button data-give="${q.id}">Geben: ${p.city} an ${q.name}</button>`;
+      if (q.hand.includes(p.city)) html += `<button data-take="${q.id}">Nehmen: ${p.city} von ${q.name}</button>`;
+      if (p.role === 'researcher' && q.hand.length) html += `<button data-takeany="${q.id}">Nehmen (beliebig) von ${q.name}</button>`;
+    }
+    popup('Wissen teilen', html, b => {
+      if (b.dataset.give !== undefined) shareKnowledge(p, state.players[+b.dataset.give], true);
+      else if (b.dataset.take !== undefined) shareKnowledge(p, state.players[+b.dataset.take], false);
+      else if (b.dataset.takeany !== undefined) {
+        const q = state.players[+b.dataset.takeany];
+        popup(`Karte von ${q.name} wählen`, q.hand.map((c, i) => `<button data-i="${i}">${c === 'EPIDEMIE' ? '😱 Epidemie' : c}</button>`).join(''),
+          bb => { const card = q.hand.splice(+bb.dataset.i, 1)[0]; p.hand.push(card); log(`${p.name} erhält ${card} von ${q.name}.`, 'good'); spendAction(); });
+      }
+    });
+  } else if (a === 'dispatch') {
+    const others = state.players.filter(q => q !== p);
+    popup('Welche Figur bewegen?', others.map(q => `<button data-q="${q.id}">${q.name} (${q.city}) → ${p.city}</button>`).join(''),
+      async b => {
+        const q = state.players[+b.dataset.q];
+        log(`${p.name} bewegt ${q.name} nach ${p.city}.`);
+        await movePlayer(q, q.city, p.city);
+        spendAction();
+      });
+  } else if (a === 'contingency') {
+    const opts = state.playerDiscard.map((c, i) => ({ c, i })).filter(o => o.c !== 'EPIDEMIE');
+    popup('Karte aus der Ablage zurückholen', opts.map(o => `<button data-i="${o.i}">${o.c}</button>`).join(''),
+      b => {
+        const i = +b.dataset.i;
+        p.hand.push(state.playerDiscard.splice(i, 1)[0]);
+        p.contingencyUsed = true;
+        log(`${p.name} holt eine Karte aus der Ablage zurück.`, 'good');
+        spendAction();
+      });
+  } else if (a === 'end') endTurn();
+}
+function popup(title, btnsHtml, onPick) {
+  const pop = $('popup');
+  pop.innerHTML = `<h4>${title}</h4><div class="pop-btns">${btnsHtml}</div><button class="close">Abbrechen</button>`;
+  pop.style.display = 'block';
+  pop.querySelectorAll('.pop-btns button').forEach(b => b.addEventListener('click', () => { pop.style.display = 'none'; onPick(b); }));
+  pop.querySelector('.close').addEventListener('click', () => pop.style.display = 'none');
+}
+function finish() {
+  render();
+  const ov = $('overlay');
+  ov.classList.remove('hidden');
+  $('overlayContent').innerHTML = state.win
+    ? `<h2>SIEG!</h2><p>Alle 4 Heilmittel wurden entdeckt — die Menschheit ist gerettet! 🎉</p><button onclick="location.reload()">Nochmal spielen</button>`
+    : `<h2>VERLOREN</h2><p>${state.lose === 'Ausbrüche' ? '8 Ausbrüche – die Pandemie ist außer Kontrolle.' : state.lose === 'Würfel' ? 'Die Seuchenwürfel einer Farbe sind aufgebraucht.' : 'Der Spielerkartenstapel ist leer.'}</p><button onclick="location.reload()">Nochmal spielen</button>`;
+}
+function showStart() {
+  const ov = $('overlay');
+  ov.classList.remove('hidden');
+  $('overlayContent').innerHTML = `
+    <h2>PANDEMIC</h2>
+    <p>Kooperatives Brettspiel als Online-Spiel: Du spielst mit <b>3 Computerspielern</b> gegen 4 tödliche Seuchen.
+    Findet alle 4 Heilmittel, bevor 8 Ausbrüche passieren, die Würfel ausgehen oder die Karten aufgebraucht sind.<br><br>
+    Wähle deine Rolle:</p>
+    <select id="roleSelect">${Object.entries(ROLES).map(([k, r]) => `<option value="${k}">${r.name} — ${r.desc}</option>`).join('')}</select>
+    <br><button class="primary" id="startBtn">Spiel starten</button>`;
+  $('startBtn').addEventListener('click', () => {
+    ov.classList.add('hidden');
+    newGame($('roleSelect').value);
+    startTurn();
+  });
+}
+showStart();
+</script>
+</body>
+</html>
