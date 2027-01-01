@@ -266,7 +266,7 @@ const cityByName = {};
 CITIES.forEach(c => cityByName[c.n] = c);
 
 const ROLES = {
-  medic:        { name:'Krisenmanager',            color:'#3fb950', desc:'Behandelt alle Würfel einer Farbe auf einmal.' },
+  medic:        { name:'Krisenmanager',            color:'#3fb950', desc:'Behandelt alle Seuchenwürfel einer Farbe auf einmal.' },
   scientist:    { name:'Wissenschaftlerin',         color:'#d2a8ff', desc:'Braucht nur 4 Stadtkarten für ein Heilmittel.' },
   dispatcher:   { name:'Logistiker',                color:'#ff8787', desc:'Kann andere Spielfiguren zu seiner Stadt bringen.' },
   researcher:   { name:'Forscherin',                color:'#ffa94d', desc:'Kann beliebige Karten an Mitspieler in ihrer Stadt geben/nehmen.' },
@@ -789,8 +789,8 @@ function spendAction() {
 function treatColor(p, color) {
   const city = state.cities[p.city];
   if (city.cubes[color] > 0) {
-    if (p.role === 'medic') { city.cubes[color] = 0; log(`${p.name} behandelt alle ${COLOR_NAMES[color]}-Würfel in ${p.city}.`, 'good'); }
-    else { city.cubes[color]--; log(`${p.name} behandelt einen ${COLOR_NAMES[color]}-Würfel in ${p.city}.`); }
+    if (p.role === 'medic') { city.cubes[color] = 0; log(`${p.name} behandelt alle ${COLOR_NAMES[color]}-Seuchenwürfel in ${p.city}.`, 'good'); }
+    else { city.cubes[color]--; log(`${p.name} behandelt einen ${COLOR_NAMES[color]}-Seuchenwürfel in ${p.city}.`); }
   }
   spendAction();
 }
@@ -983,6 +983,7 @@ function reachable(p) {
   const city = state.cities[p.city];
   const set = new Set(city.nb);
   if (city.station) for (const n in state.cities) if (state.cities[n].station && n !== p.city) set.add(n);
+  if (p.role === 'ops' && city.station) for (const n in state.cities) set.add(n);
   const sel = selectedCard !== null ? p.hand[selectedCard] : null;
   if (sel && sel !== 'EPIDEMIE') {
     if (sel === p.city) { for (const n in state.cities) set.add(n); }
@@ -1127,7 +1128,7 @@ function renderSide() {
   const s = $('stats');
   let html = '';
   for (const c of ['blue', 'yellow', 'black', 'red']) {
-    html += `<div class="row"><span><span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${COLORS[c]};margin-right:6px"></span>${COLOR_NAMES[c]}</span><span>Würfel ${state.cubesLeft[c]} · ${state.cures[c] ? '✅ geheilt' : '❌'}</span></div>`;
+    html += `<div class="row"><span><span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${COLORS[c]};margin-right:6px"></span>${COLOR_NAMES[c]}</span><span>Seuchenwürfel ${state.cubesLeft[c]} · ${state.cures[c] ? '✅ geheilt' : '❌'}</span></div>`;
   }
   s.innerHTML = html;
   const banner = $('banner');
@@ -1165,7 +1166,7 @@ function onAction(a) {
   if (a === 'treat') {
     const opts = Object.entries(city.cubes).filter(([c, n]) => n > 0);
     if (opts.length === 1) treatColor(p, opts[0][0]);
-    else popup(`Würfel welcher Farbe behandeln?`, opts.map(([c]) =>
+    else popup(`Seuchenwürfel welcher Farbe behandeln?`, opts.map(([c]) =>
       `<button data-c="${c}"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${COLORS[c]};margin-right:6px"></span>${COLOR_NAMES[c]}</button>`).join(''),
       b => treatColor(p, b.dataset.c));
   } else if (a === 'build') buildStation(p);
@@ -1179,12 +1180,18 @@ function onAction(a) {
     let html = '';
     for (const q of others) {
       if (p.hand.includes(p.city)) html += `<button data-give="${q.id}">Geben: ${p.city} an ${q.name}</button>`;
+      if (p.role === 'researcher' && p.hand.length) html += `<button data-giveany="${q.id}">Geben (beliebige Karte) an ${q.name}</button>`;
       if (q.hand.includes(p.city)) html += `<button data-take="${q.id}">Nehmen: ${p.city} von ${q.name}</button>`;
       if (p.role === 'researcher' && q.hand.length) html += `<button data-takeany="${q.id}">Nehmen (beliebig) von ${q.name}</button>`;
     }
     popup('Wissen teilen', html, b => {
       if (b.dataset.give !== undefined) shareKnowledge(p, state.players[+b.dataset.give], true);
       else if (b.dataset.take !== undefined) shareKnowledge(p, state.players[+b.dataset.take], false);
+      else if (b.dataset.giveany !== undefined) {
+        const q = state.players[+b.dataset.giveany];
+        popup(`Karte an ${q.name} geben`, p.hand.map((c, i) => `<button data-i="${i}">${c === 'EPIDEMIE' ? '😱 Epidemie' : c}</button>`).join(''),
+          bb => { const card = p.hand.splice(+bb.dataset.i, 1)[0]; q.hand.push(card); log(`${p.name} gibt ${q.name} die Karte ${card}.`, 'good'); spendAction(); });
+      }
       else if (b.dataset.takeany !== undefined) {
         const q = state.players[+b.dataset.takeany];
         popup(`Karte von ${q.name} wählen`, q.hand.map((c, i) => `<button data-i="${i}">${c === 'EPIDEMIE' ? '😱 Epidemie' : c}</button>`).join(''),
@@ -1233,7 +1240,7 @@ function showStart() {
   $('overlayContent').innerHTML = `
     <h2>PANDEMIC</h2>
     <p>Kooperatives Brettspiel als Online-Spiel: Du spielst mit <b>3 Computerspielern</b> gegen 4 tödliche Seuchen.
-    Findet alle 4 Heilmittel, bevor 8 Ausbrüche passieren, die Würfel ausgehen oder die Karten aufgebraucht sind.<br><br>
+    Findet alle 4 Heilmittel, bevor 8 Ausbrüche passieren, die Seuchenwürfel ausgehen oder die Karten aufgebraucht sind.<br><br>
     Wähle deine Rolle:</p>
     <select id="roleSelect">${Object.entries(ROLES).map(([k, r]) => `<option value="${k}">${r.name} — ${r.desc}</option>`).join('')}</select>
     <br><button class="primary" id="startBtn">Spiel starten</button>`;
