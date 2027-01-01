@@ -130,7 +130,7 @@
   @keyframes ring { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(2.6); opacity: 0; } }
   .flash-city { animation: cityflash .8s ease; }
   @keyframes cityflash { 0%,60% { filter: brightness(2.2) drop-shadow(0 0 8px #ff6b6b); } 100% { filter: none; } }
-  .city-label { font-size: 8.5px; fill: #aab4c0; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: rgba(13,17,23,.85); stroke-width: 3px; }
+  .city-label { font-size: 8px; fill: #aab4c0; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: rgba(13,17,23,.85); stroke-width: 3px; }
   .token { transition: none; pointer-events: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
   @media (max-width: 900px) {
     #main { flex-direction: column; }
@@ -185,54 +185,54 @@ const COLOR_NAMES = { blue:'Blau', yellow:'Gelb', black:'Schwarz', red:'Rot' };
 const RATE_STEPS = [2,2,2,3,3,4,4];
 
 const CITIES = [
-  { n:'San Francisco', c:'blue', x:156.9, y:157.2, nb:['Chicago','Los Angeles','Tokyo','Manila'] },
-  { n:'Chicago', c:'blue', x:255.1, y:145.6, nb:['San Francisco','Los Angeles','Mexico City','Atlanta','Montreal'] },
-  { n:'Montreal', c:'blue', x:293.7, y:129.9, nb:['Chicago','New York','Washington'] },
-  { n:'New York', c:'blue', x:305.6, y:153.5, nb:['Montreal','Washington','London','Madrid'] },
-  { n:'Washington', c:'blue', x:280.0, y:155.4, nb:['Atlanta','Montreal','New York','Miami'] },
-  { n:'Atlanta', c:'blue', x:263.8, y:176.9, nb:['Chicago','Washington','Miami'] },
-  { n:'Los Angeles', c:'blue', x:174.6, y:176.7, nb:['San Francisco','Chicago','Mexico City','Sydney'] },
-  { n:'Mexico City', c:'blue', x:224.6, y:224.2, nb:['Los Angeles','Chicago','Miami','Bogotá','Lima'] },
-  { n:'Miami', c:'blue', x:277.2, y:202.2, nb:['Atlanta','Washington','Mexico City','Bogotá','São Paulo'] },
-  { n:'London', c:'blue', x:495.8, y:105.1, nb:['New York','Madrid','Paris','Essen'] },
-  { n:'Essen', c:'blue', x:522.1, y:110.3, nb:['London','Paris','Milan','St. Petersburg','Kiev'] },
-  { n:'Paris', c:'blue', x:504.1, y:129.5, nb:['London','Madrid','Algiers','Essen','Milan'] },
-  { n:'Madrid', c:'blue', x:487.4, y:151.1, nb:['London','New York','Paris','Algiers','São Paulo'] },
-  { n:'Milan', c:'blue', x:529.9, y:135.9, nb:['Essen','Paris','Istanbul'] },
-  { n:'St. Petersburg', c:'blue', x:583.5, y:83.0, nb:['Essen','Moscow','Istanbul','Kiev'] },
+  { n:'San Francisco', c:'blue', x:148.3, y:147.7, nb:['Chicago','Los Angeles','Tokyo','Manila'] },
+  { n:'Chicago', c:'blue', x:243.1, y:132.4, nb:['San Francisco','Los Angeles','Mexico City','Atlanta','Montreal'] },
+  { n:'Montreal', c:'blue', x:296.3, y:112.3, nb:['Chicago','New York','Washington'] },
+  { n:'New York', c:'blue', x:334.8, y:148.5, nb:['Montreal','Washington','London','Madrid'] },
+  { n:'Washington', c:'blue', x:285.1, y:162.8, nb:['Atlanta','Montreal','New York','Miami'] },
+  { n:'Atlanta', c:'blue', x:237.8, y:183.9, nb:['Chicago','Washington','Miami'] },
+  { n:'Los Angeles', c:'blue', x:183.2, y:186.2, nb:['San Francisco','Chicago','Mexico City','Sydney'] },
+  { n:'Mexico City', c:'blue', x:221.5, y:233.2, nb:['Los Angeles','Chicago','Miami','Bogotá','Lima'] },
+  { n:'Miami', c:'blue', x:281.4, y:214.6, nb:['Atlanta','Washington','Mexico City','Bogotá','São Paulo'] },
+  { n:'London', c:'blue', x:471.9, y:79.0, nb:['New York','Madrid','Paris','Essen'] },
+  { n:'Essen', c:'blue', x:522.4, y:89.8, nb:['London','Paris','Milan','St. Petersburg','Kiev'] },
+  { n:'Paris', c:'blue', x:487.7, y:128.2, nb:['London','Madrid','Algiers','Essen','Milan'] },
+  { n:'Madrid', c:'blue', x:458.8, y:171.2, nb:['London','New York','Paris','Algiers','São Paulo'] },
+  { n:'Milan', c:'blue', x:538.1, y:139.3, nb:['Essen','Paris','Istanbul'] },
+  { n:'St. Petersburg', c:'blue', x:588.0, y:51.3, nb:['Essen','Moscow','Istanbul','Kiev'] },
   { n:'Bogotá', c:'yellow', x:294.2, y:275.3, nb:['Mexico City','Miami','São Paulo','Lima','Buenos Aires'] },
   { n:'Lima', c:'yellow', x:286.0, y:333.5, nb:['Mexico City','Bogotá','Santiago'] },
-  { n:'Santiago', c:'yellow', x:303.7, y:407.8, nb:['Lima'] },
-  { n:'Buenos Aires', c:'yellow', x:337.8, y:411.8, nb:['Bogotá','São Paulo'] },
-  { n:'São Paulo', c:'yellow', x:370.5, y:373.4, nb:['Bogotá','Buenos Aires','Madrid','Lagos','Miami'] },
-  { n:'Lagos', c:'yellow', x:509.4, y:269.0, nb:['São Paulo','Khartoum','Kinshasa','Algiers'] },
-  { n:'Algiers', c:'yellow', x:510.2, y:165.1, nb:['Madrid','Paris','Istanbul','Cairo','Lagos','Khartoum'] },
-  { n:'Khartoum', c:'yellow', x:590.4, y:237.8, nb:['Lagos','Kinshasa','Cairo','Riyadh','Johannesburg','Algiers'] },
-  { n:'Kinshasa', c:'yellow', x:542.5, y:306.7, nb:['Lagos','Khartoum','Johannesburg'] },
+  { n:'Santiago', c:'yellow', x:294.5, y:406.5, nb:['Lima'] },
+  { n:'Buenos Aires', c:'yellow', x:345.6, y:415.6, nb:['Bogotá','São Paulo'] },
+  { n:'São Paulo', c:'yellow', x:372.0, y:370.9, nb:['Bogotá','Buenos Aires','Madrid','Lagos','Miami'] },
+  { n:'Lagos', c:'yellow', x:508.8, y:268.3, nb:['São Paulo','Khartoum','Kinshasa','Algiers'] },
+  { n:'Algiers', c:'yellow', x:509.4, y:182.3, nb:['Madrid','Paris','Istanbul','Cairo','Lagos','Khartoum'] },
+  { n:'Khartoum', c:'yellow', x:586.8, y:247.1, nb:['Lagos','Kinshasa','Cairo','Riyadh','Johannesburg','Algiers'] },
+  { n:'Kinshasa', c:'yellow', x:543.1, y:307.4, nb:['Lagos','Khartoum','Johannesburg'] },
   { n:'Johannesburg', c:'yellow', x:577.9, y:382.6, nb:['Kinshasa','Khartoum'] },
-  { n:'Moscow', c:'black', x:605.3, y:98.7, nb:['St. Petersburg','Istanbul','Tehran'] },
-  { n:'Kiev', c:'black', x:584.8, y:116.5, nb:['Essen','St. Petersburg','Istanbul','Baghdad'] },
-  { n:'Istanbul', c:'black', x:580.5, y:149.3, nb:['St. Petersburg','Moscow','Kiev','Baghdad','Cairo','Algiers','Milan'] },
-  { n:'Baghdad', c:'black', x:620.7, y:177.1, nb:['Kiev','Istanbul','Cairo','Riyadh','Tehran'] },
-  { n:'Cairo', c:'black', x:586.8, y:187.4, nb:['Algiers','Khartoum','Istanbul','Baghdad','Riyadh'] },
-  { n:'Riyadh', c:'black', x:629.7, y:205.9, nb:['Cairo','Baghdad','Khartoum'] },
-  { n:'Tehran', c:'black', x:645.2, y:166.6, nb:['Moscow','Baghdad','Delhi','Karachi'] },
-  { n:'Karachi', c:'black', x:685.8, y:204.9, nb:['Tehran','Delhi','Mumbai'] },
-  { n:'Delhi', c:'black', x:714.5, y:192.3, nb:['Tehran','Karachi','Mumbai','Kolkata','Chennai'] },
-  { n:'Mumbai', c:'black', x:702.7, y:225.8, nb:['Delhi','Karachi','Chennai'] },
-  { n:'Chennai', c:'black', x:723.0, y:246.2, nb:['Mumbai','Delhi','Kolkata','Bangkok','Jakarta'] },
-  { n:'Kolkata', c:'black', x:745.4, y:213.3, nb:['Delhi','Chennai','Bangkok','Hong Kong'] },
-  { n:'Beijing', c:'red', x:823.4, y:153.1, nb:['Shanghai','Seoul'] },
-  { n:'Seoul', c:'red', x:851.5, y:158.8, nb:['Beijing','Tokyo','Shanghai'] },
-  { n:'Tokyo', c:'red', x:894.6, y:164.3, nb:['Seoul','Osaka','Shanghai','San Francisco','Manila'] },
-  { n:'Osaka', c:'red', x:871.6, y:176.3, nb:['Tokyo','Taipei'] },
-  { n:'Shanghai', c:'red', x:836.3, y:181.0, nb:['Beijing','Seoul','Tokyo','Hong Kong','Taipei'] },
-  { n:'Hong Kong', c:'red', x:814.9, y:214.9, nb:['Shanghai','Taipei','Bangkok','Manila','Ho Chi Minh City','Kolkata'] },
-  { n:'Taipei', c:'red', x:840.4, y:207.2, nb:['Shanghai','Hong Kong','Manila','Osaka'] },
-  { n:'Bangkok', c:'red', x:776.3, y:242.2, nb:['Hong Kong','Kolkata','Chennai','Ho Chi Minh City','Jakarta'] },
-  { n:'Ho Chi Minh City', c:'red', x:799.1, y:255.8, nb:['Hong Kong','Bangkok','Manila','Jakarta'] },
-  { n:'Manila', c:'red', x:836.1, y:241.0, nb:['San Francisco','Tokyo','Taipei','Hong Kong','Ho Chi Minh City','Sydney'] },
-  { n:'Jakarta', c:'red', x:796.8, y:313.2, nb:['Chennai','Bangkok','Ho Chi Minh City','Sydney'] },
+  { n:'Moscow', c:'black', x:624.5, y:95.9, nb:['St. Petersburg','Istanbul','Tehran'] },
+  { n:'Kiev', c:'black', x:572.8, y:100.5, nb:['Essen','St. Petersburg','Istanbul','Baghdad'] },
+  { n:'Istanbul', c:'black', x:588.7, y:149.2, nb:['St. Petersburg','Moscow','Kiev','Baghdad','Cairo','Algiers','Milan'] },
+  { n:'Baghdad', c:'black', x:621.1, y:188.9, nb:['Kiev','Istanbul','Cairo','Riyadh','Tehran'] },
+  { n:'Cairo', c:'black', x:570.5, y:197.8, nb:['Algiers','Khartoum','Istanbul','Baghdad','Riyadh'] },
+  { n:'Riyadh', c:'black', x:637.9, y:238.2, nb:['Cairo','Baghdad','Khartoum'] },
+  { n:'Tehran', c:'black', x:659.1, y:148.9, nb:['Moscow','Baghdad','Delhi','Karachi'] },
+  { n:'Karachi', c:'black', x:671.5, y:199.0, nb:['Tehran','Delhi','Mumbai'] },
+  { n:'Delhi', c:'black', x:713.1, y:167.9, nb:['Tehran','Karachi','Mumbai','Kolkata','Chennai'] },
+  { n:'Mumbai', c:'black', x:713.0, y:229.6, nb:['Delhi','Karachi','Chennai'] },
+  { n:'Chennai', c:'black', x:719.5, y:281.2, nb:['Mumbai','Delhi','Kolkata','Bangkok','Jakarta'] },
+  { n:'Kolkata', c:'black', x:754.8, y:198.7, nb:['Delhi','Chennai','Bangkok','Hong Kong'] },
+  { n:'Beijing', c:'red', x:807.3, y:130.9, nb:['Shanghai','Seoul'] },
+  { n:'Seoul', c:'red', x:860.6, y:134.0, nb:['Beijing','Tokyo','Shanghai'] },
+  { n:'Tokyo', c:'red', x:917.1, y:141.8, nb:['Seoul','Osaka','Shanghai','San Francisco','Manila'] },
+  { n:'Osaka', c:'red', x:883.2, y:180.8, nb:['Tokyo','Taipei'] },
+  { n:'Shanghai', c:'red', x:831.5, y:176.7, nb:['Beijing','Seoul','Tokyo','Hong Kong','Taipei'] },
+  { n:'Hong Kong', c:'red', x:802.5, y:219.5, nb:['Shanghai','Taipei','Bangkok','Manila','Ho Chi Minh City','Kolkata'] },
+  { n:'Taipei', c:'red', x:854.0, y:223.4, nb:['Shanghai','Hong Kong','Manila','Osaka'] },
+  { n:'Bangkok', c:'red', x:760.7, y:250.3, nb:['Hong Kong','Kolkata','Chennai','Ho Chi Minh City','Jakarta'] },
+  { n:'Ho Chi Minh City', c:'red', x:807.8, y:271.6, nb:['Hong Kong','Bangkok','Manila','Jakarta'] },
+  { n:'Manila', c:'red', x:859.5, y:275.0, nb:['San Francisco','Tokyo','Taipei','Hong Kong','Ho Chi Minh City','Sydney'] },
+  { n:'Jakarta', c:'red', x:794.9, y:321.8, nb:['Chennai','Bangkok','Ho Chi Minh City','Sydney'] },
   { n:'Sydney', c:'red', x:920.0, y:409.3, nb:['Los Angeles','Jakarta','Manila'] }
 ];
 const cityByName = {};
@@ -638,7 +638,7 @@ function log(msg, cls) {
   while (box.children.length > 120) box.lastChild.remove();
 }
 function cur() { return state.players[state.current]; }
-function tokenOffset(id) { return { dx: (id % 2 === 0 ? -11 : 11), dy: (id < 2 ? -11 : 11) }; }
+function tokenOffset(id) { return { dx: (id % 2 === 0 ? -14 : 14), dy: (id < 2 ? -14 : 14) }; }
 
 function newGame(humanRole) {
   const cities = {};
@@ -1018,12 +1018,12 @@ function renderMap() {
     const g = el('g', { class: 'city-g', 'data-n': c.n, transform: `translate(${c.x},${c.y})` }, cityLayer);
     const clickable = reach.has(c.n);
     const dot = el('circle', {
-      r: clickable ? 12 : 9, fill: COLORS[c.c], stroke: clickable ? '#ffffff' : '#0d1117',
+      r: clickable ? 10.5 : 7.5, fill: COLORS[c.c], stroke: clickable ? '#ffffff' : '#0d1117',
       'stroke-width': clickable ? 3 : 2, class: 'city-dot' + (clickable ? ' clickable' : '')
     }, g);
     if (clickable) {
       dot.addEventListener('click', () => onCityClick(c.n));
-      el('circle', { r: 17, fill: 'none', stroke: COLORS[c.c], 'stroke-width': 2, opacity: .55, class: 'pulse' }, g);
+      el('circle', { r: 13, fill: 'none', stroke: COLORS[c.c], 'stroke-width': 1.6, opacity: .5, class: 'pulse' }, g);
     }
     if (st.station) {
       el('rect', { x: 9, y: -19, width: 15, height: 15, rx: 3, fill: '#e6edf3', stroke: '#0d1117', 'stroke-width': 1.5 }, g);
@@ -1051,7 +1051,7 @@ function renderMap() {
     const c = state.cities[p.city];
     const off = tokenOffset(p.id);
     const g = el('g', { id: 'token-' + p.id, class: 'token', transform: `translate(${c.x + off.dx},${c.y + off.dy})` }, tokLayer);
-    el('circle', { r: 9, fill: p.color, stroke: '#0d1117', 'stroke-width': 2.5 }, g);
+    el('circle', { r: 8, fill: p.color, stroke: '#0d1117', 'stroke-width': 2.5 }, g);
     const t = el('text', { y: 3.5, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, fill: '#0d1117' }, g);
     t.textContent = p.id + 1;
   }
