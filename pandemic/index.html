@@ -652,7 +652,7 @@ function newGame(humanRole) {
     players: [], current: 0, rateIndex: 0, outbreaks: 0,
     cubesLeft: { blue: 24, yellow: 24, black: 24, red: 24 },
     cures: { blue: false, yellow: false, black: false, red: false },
-    phase: 'actions', lose: null, win: false, busy: false, log: []
+    phase: 'aktionen', lose: null, win: false, busy: false, log: []
   };
   const roleKeys = Object.keys(ROLES).filter(r => r !== humanRole);
   shuffle(roleKeys);
