@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Handball-WM 2027 – Deutschland Dashboard</title>
+<meta name="description" content="Dashboard zur Handball-Weltmeisterschaft der Männer 2027 in Deutschland: Spielstätten-Karte, nächste Spiele und Vorrunden-Tabellen.">
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --card-hover: #1c2330;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --ger: #ffcc00;
+    --green: #3fb950;
+    --gold: #d29922;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+    background: radial-gradient(1200px 600px at 50% -10%, #2a1b3d 0%, var(--bg) 55%) fixed, var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(13,17,23,.8);
+    position: sticky;
+    top: 0;
+    backdrop-filter: blur(8px);
+    z-index: 10;
+  }
+  .topbar a { color: var(--accent); text-decoration: none; font-weight: 600; font-size: .95rem; }
+  .topbar a:hover { text-decoration: underline; }
+  .topbar .brand { color: var(--text); font-weight: 700; }
+  header.hero {
+    text-align: center;
+    padding: 56px 24px 36px;
+  }
+  header.hero .ball { font-size: 3.4rem; }
+  header.hero h1 {
+    font-size: clamp(1.9rem, 4.5vw, 2.9rem);
+    letter-spacing: -0.02em;
+    margin-top: 10px;
+  }
+  header.hero h1 .de { color: var(--ger); }
+  header.hero p { color: var(--muted); margin-top: 10px; font-size: 1.05rem; }
+  .facts {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+  }
+  .facts span {
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,.03);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: .85rem;
+    color: var(--muted);
+  }
+  .facts b { color: var(--text); }
+  main {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 8px 24px 64px;
+  }
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.35rem;
+    letter-spacing: -0.01em;
+    margin: 36px 0 18px;
+  }
+  .section-title:first-child { margin-top: 12px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .map-layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 460px) 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .map-wrap { position: relative; }
+  svg.map { width: 100%; height: auto; display: block; }
+  svg.map .land {
+    fill: #1c2330;
+    stroke: #3d4757;
+    stroke-width: 2;
+  }
+  .venue-dot { cursor: pointer; }
+  .venue-dot circle.core {
+    fill: var(--accent);
+    stroke: #fff;
+    stroke-width: 2;
+    transition: r .15s ease;
+  }
+  .venue-dot circle.halo {
+    fill: var(--accent);
+    opacity: .18;
+  }
+  .venue-dot:hover circle.core, .venue-dot.active circle.core { fill: var(--ger); }
+  .venue-dot text {
+    fill: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    paint-order: stroke;
+    stroke: var(--bg);
+    stroke-width: 4px;
+    pointer-events: none;
+  }
+  .venue-list { display: flex; flex-direction: column; gap: 12px; }
+  .venue-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    background: rgba(255,255,255,.02);
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .venue-item:hover, .venue-item.active { border-color: var(--accent); background: var(--card-hover); }
+  .venue-item .pin { font-size: 1.4rem; line-height: 1.2; }
+  .venue-item h3 { font-size: 1.02rem; }
+  .venue-item .arena { color: var(--muted); font-size: .88rem; margin-top: 2px; }
+  .venue-item .tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .tag {
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .tag.vr { color: var(--accent); border-color: rgba(88,166,255,.4); }
+  .tag.hr { color: var(--gold); border-color: rgba(210,153,34,.4); }
+  .tag.finale { color: var(--ger); border-color: rgba(255,204,0,.45); background: rgba(255,204,0,.08); }
+  .matches { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .match {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    background: rgba(255,255,255,.02);
+  }
+  .match.ger { border-color: rgba(255,204,0,.5); background: rgba(255,204,0,.05); }
+  .match .when { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+  .match .where { font-size: .85rem; color: var(--muted); margin-top: 2px; }
+  .match .teams {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+    font-size: 1.08rem;
+    font-weight: 700;
+  }
+  .match .teams .vs { color: var(--muted); font-size: .8rem; font-weight: 600; }
+  .match .teams .team.ger { color: var(--ger); }
+  .match .label { margin-top: 10px; font-size: .78rem; color: var(--accent); font-weight: 600; }
+  .tables {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+  }
+  .group h3 {
+    font-size: 1.02rem;
+    margin-bottom: 4px;
+  }
+  .group h3 .ort { color: var(--muted); font-weight: 500; font-size: .85rem; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .92rem; }
+  th, td { padding: 7px 8px; text-align: right; }
+  th:first-child, td:first-child { text-align: center; }
+  th:nth-child(2), td:nth-child(2) { text-align: left; }
+  thead th {
+    color: var(--muted);
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody tr { border-bottom: 1px solid rgba(48,54,61,.5); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr.qual { background: rgba(63,185,80,.07); }
+  tbody tr.ger { background: rgba(255,204,0,.09); font-weight: 700; }
+  tbody tr.ger td:first-child { color: var(--ger); }
+  .note { color: var(--muted); font-size: .85rem; margin-top: 18px; text-align: center; }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: .85rem;
+    padding: 24px;
+    border-top: 1px solid var(--border);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  @media (max-width: 860px) {
+    .map-layout { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="brand">🤾 WM 2027 Dashboard</span>
+  <a href="../">← Zurück zur Übersicht</a>
+</div>
+
+<header class="hero">
+  <div class="ball">🤾</div>
+  <h1>Handball-Weltmeisterschaft 2027 <span class="de">in Deutschland</span></h1>
+  <p>13. – 31. Januar 2027 · „Where handball is alive“</p>
+  <div class="facts">
+    <span><b>32</b> Mannschaften</span>
+    <span><b>6</b> Spielorte</span>
+    <span><b>112</b> Spiele</span>
+    <span><b>8</b> Vorrundengruppen</span>
+    <span>Finale: <b>31.01., LANXESS arena Köln</b></span>
+  </div>
+</header>
+
+<main>
+  <div class="section-title">📍 Spielstätten</div>
+  <div class="card">
+    <div class="map-layout">
+      <div class="map-wrap">
+        <svg class="map" id="deMap" viewBox="0 0 640 880" role="img" aria-label="Deutschlandkarte mit den sechs WM-Spielorten"></svg>
+      </div>
+      <div class="venue-list" id="venueList"></div>
+    </div>
+  </div>
+
+  <div class="section-title">⏭️ Nächste Spiele</div>
+  <div class="matches" id="matchList"></div>
+
+  <div class="section-title">📊 Tabellen – Vorrunde</div>
+  <div class="tables" id="tableList"></div>
+  <p class="note">Turnierbeginn: 13. Januar 2027. Die Tabellen werden nach jedem Spieltag aktualisiert (aktuell: alle Mannschaften bei 0 Spielen). Die ersten Drei jeder Gruppe erreichen die Hauptrunde in Köln und Hannover, die Vierten spielen den President’s Cup in Magdeburg.</p>
+</main>
+
+<footer>
+  Daten: IHF / DHB – Auslosung vom 10. Juni 2026 · <a href="../">Zurück zur Landingpage</a>
+</footer>
+
+<script>
+const VENUES = [
+  { id: 'muenchen',  stadt: 'München',   lon: 11.57, lat: 48.14, arena: 'SAP Garden',         kap: '10.299 Plätze', phase: ['Vorrunde A + C', 'Eröffnungsspiel'], tags: ['vr'] },
+  { id: 'stuttgart', stadt: 'Stuttgart', lon: 9.18,  lat: 48.78, arena: 'Porsche-Arena',      kap: '6.200 Plätze',  phase: ['Vorrunde B + D'], tags: ['vr'] },
+  { id: 'kiel',      stadt: 'Kiel',      lon: 10.12, lat: 54.32, arena: 'MERKUR Ostseehalle', kap: '10.250 Plätze', phase: ['Vorrunde E + G'], tags: ['vr'] },
+  { id: 'magdeburg', stadt: 'Magdeburg', lon: 11.63, lat: 52.13, arena: 'GETEC-Arena',        kap: '6.500 Plätze',  phase: ['Vorrunde F + H', 'President’s Cup'], tags: ['vr'] },
+  { id: 'hannover',  stadt: 'Hannover',  lon: 9.73,  lat: 52.37, arena: 'ZAG-Arena',          kap: '10.000 Plätze', phase: ['Hauptrunde'], tags: ['hr'] },
+  { id: 'koeln',     stadt: 'Köln',      lon: 6.96,  lat: 50.94, arena: 'LANXESS arena',      kap: '19.250 Plätze', phase: ['Hauptrunde', 'Finalrunde & Finale'], tags: ['hr', 'finale'] }
+];
+
+const GROUPS = [
+  { name: 'Gruppe A', ort: 'München', teams: ['Deutschland', 'Serbien', 'Tunesien', 'Uruguay'] },
+  { name: 'Gruppe B', ort: 'Stuttgart', teams: ['Italien', 'Ägypten', 'Kap Verde', 'Saudi-Arabien'] },
+  { name: 'Gruppe C', ort: 'München', teams: ['Kroatien', 'Spanien', 'Chile', 'Türkei'] },
+  { name: 'Gruppe D', ort: 'Stuttgart', teams: ['Frankreich', 'Argentinien', 'Brasilien', 'Kuwait'] },
+  { name: 'Gruppe E', ort: 'Kiel', teams: ['Schweden', 'Norwegen', 'Griechenland', 'Katar'] },
+  { name: 'Gruppe F', ort: 'Magdeburg', teams: ['Portugal', 'Färöer', 'Polen', 'Algerien'] },
+  { name: 'Gruppe G', ort: 'Kiel', teams: ['Dänemark', 'Slowenien', 'USA', 'Angola'] },
+  { name: 'Gruppe H', ort: 'Magdeburg', teams: ['Island', 'Nordmazedonien', 'Bahrain', 'Japan'] }
+];
+
+const MATCHES = [
+  { datum: 'Mi, 13.01.2027', zeit: '17:30 Uhr', ort: 'SAP Garden, München', home: 'Serbien', away: 'Uruguay', label: '1. Spiel der WM · Gruppe A', ger: false },
+  { datum: 'Mi, 13.01.2027', zeit: '20:30 Uhr', ort: 'SAP Garden, München', home: 'Deutschland', away: 'Tunesien', label: 'Eröffnungsspiel · Gruppe A', ger: true },
+  { datum: 'Fr, 15.01.2027', zeit: 'SAP Garden, München', ort: 'Gruppe A', home: 'Deutschland', away: 'Uruguay', label: '2. Vorrundenspiel des DHB-Teams', ger: true },
+  { datum: 'So, 17.01.2027', zeit: 'SAP Garden, München', ort: 'Gruppe A', home: 'Deutschland', away: 'Serbien', label: '3. Vorrundenspiel des DHB-Teams', ger: true },
+  { datum: '20. – 25.01.2027', zeit: 'LANXESS arena Köln & ZAG-Arena Hannover', ort: 'Hauptrunde', home: 'Hauptrunde', away: 'Gruppen I – L', label: 'Je zwei Sechsergruppen in Köln und Hannover', ger: false },
+  { datum: 'Di, 27.01.2027', zeit: '20:30 Uhr', ort: 'LANXESS arena, Köln', home: 'Viertelfinale', away: 'KO-Runde', label: 'Alle Viertelfinalspiele in Köln', ger: false },
+  { datum: 'Do, 29.01.2027', zeit: 'LANXESS arena, Köln', ort: 'Halbfinale', home: 'Halbfinale', away: 'KO-Runde', label: 'Die letzten Vier ermitteln den Finalisten', ger: false },
+  { datum: 'So, 31.01.2027', zeit: '20:30 Uhr', ort: 'LANXESS arena, Köln', home: 'Finale', away: 'Weltmeister 2027', label: 'Endspiel & Spiel um Platz 3', ger: false }
+];
+
+const BORDER = [
+  [7.20, 53.70], [8.55, 53.90], [8.75, 54.45], [8.55, 54.90], [9.90, 54.70],
+  [11.00, 54.40], [11.30, 54.00], [12.10, 54.00], [12.60, 54.40], [13.50, 54.00],
+  [14.30, 53.70], [14.60, 53.30], [14.90, 52.80], [14.75, 51.90], [14.90, 51.30],
+  [15.04, 50.87], [14.30, 50.50], [13.80, 50.30], [13.40, 50.10], [12.90, 50.00],
+  [12.40, 49.80], [12.20, 49.40], [12.00, 49.10], [11.60, 48.80], [11.10, 48.50],
+  [10.60, 48.30], [10.20, 47.90], [10.00, 47.60], [9.70, 47.55], [9.50, 47.50],
+  [8.60, 47.60], [7.60, 47.55], [6.90, 47.50], [5.95, 47.40], [5.87, 47.27],
+  [6.20, 47.50], [6.90, 47.80], [7.60, 47.80], [7.90, 48.30], [8.20, 48.60],
+  [8.30, 48.90], [8.00, 49.30], [7.80, 49.70], [7.60, 50.00], [7.00, 50.00],
+  [6.90, 50.40], [6.70, 50.80], [6.30, 51.10], [6.10, 51.40], [6.40, 51.90],
+  [6.80, 52.20], [7.00, 52.50], [7.10, 52.90], [7.20, 53.30]
+];
+
+const X = lon => (lon - 5.5) * 66;
+const Y = lat => (55.3 - lat) * 108;
+
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('deMap');
+
+function drawMap() {
+  const pts = BORDER.map(([lon, lat]) => X(lon).toFixed(1) + ',' + Y(lat).toFixed(1)).join(' ');
+  const land = document.createElementNS(NS, 'polygon');
+  land.setAttribute('points', pts);
+  land.setAttribute('class', 'land');
+  svg.appendChild(land);
+
+  VENUES.forEach(v => {
+    const x = X(v.lon), y = Y(v.lat);
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'venue-dot');
+    g.dataset.id = v.id;
+    const halo = document.createElementNS(NS, 'circle');
+    halo.setAttribute('cx', x); halo.setAttribute('cy', y); halo.setAttribute('r', 13);
+    halo.setAttribute('class', 'halo');
+    const core = document.createElementNS(NS, 'circle');
+    core.setAttribute('cx', x); core.setAttribute('cy', y); core.setAttribute('r', 6.5);
+    core.setAttribute('class', 'core');
+    const title = document.createElementNS(NS, 'title');
+    title.textContent = v.stadt + ' – ' + v.arena + ' (' + v.kap + ')';
+    const label = document.createElementNS(NS, 'text');
+    label.setAttribute('x', x + 11); label.setAttribute('y', y + 4);
+    label.textContent = v.stadt;
+    g.appendChild(halo); g.appendChild(core); g.appendChild(title); g.appendChild(label);
+    g.addEventListener('mouseenter', () => setActive(v.id));
+    g.addEventListener('mouseleave', () => setActive(null));
+    svg.appendChild(g);
+  });
+}
+
+function renderVenues() {
+  const list = document.getElementById('venueList');
+  VENUES.forEach(v => {
+    const div = document.createElement('div');
+    div.className = 'venue-item';
+    div.dataset.id = v.id;
+    const tags = v.tags.map(t => '<span class="tag ' + t + '">' + (t === 'vr' ? 'Vorrunde' : t === 'hr' ? 'Hauptrunde' : 'Finale') + '</span>').join('');
+    div.innerHTML = '<div class="pin">📌</div><div><h3>' + v.stadt + '</h3><div class="arena">' + v.arena + ' · ' + v.kap + ' · ' + v.phase.join(' · ') + '</div><div class="tags">' + tags + '</div></div>';
+    div.addEventListener('mouseenter', () => setActive(v.id));
+    div.addEventListener('mouseleave', () => setActive(null));
+    list.appendChild(div);
+  });
+}
+
+function setActive(id) {
+  document.querySelectorAll('.venue-dot').forEach(el => el.classList.toggle('active', el.dataset.id === id));
+  document.querySelectorAll('.venue-item').forEach(el => el.classList.toggle('active', el.dataset.id === id));
+}
+
+function renderMatches() {
+  const list = document.getElementById('matchList');
+  MATCHES.forEach(m => {
+    const div = document.createElement('div');
+    div.className = 'match' + (m.ger ? ' ger' : '');
+    const homeCls = m.home === 'Deutschland' ? 'team ger' : 'team';
+    const awayCls = m.away === 'Deutschland' ? 'team ger' : 'team';
+    div.innerHTML = '<div class="when">' + m.datum + ' · ' + m.zeit + '</div>' +
+      '<div class="where">📍 ' + m.ort + '</div>' +
+      '<div class="teams"><span class="' + homeCls + '">' + m.home + '</span><span class="vs">vs</span><span class="' + awayCls + '">' + m.away + '</span></div>' +
+      '<div class="label">' + m.label + '</div>';
+    list.appendChild(div);
+  });
+}
+
+function renderTables() {
+  const list = document.getElementById('tableList');
+  GROUPS.forEach(g => {
+    const div = document.createElement('div');
+    div.className = 'card group';
+    let rows = g.teams.map((t, i) => {
+      const cls = (t === 'Deutschland' ? 'ger' : (i < 3 ? 'qual' : ''));
+      return '<tr class="' + cls + '"><td>' + (i + 1) + '</td><td>' + t + '</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0:0</td><td>0</td><td>0</td></tr>';
+    }).join('');
+    div.innerHTML = '<h3>' + g.name + ' <span class="ort">· ' + g.ort + '</span></h3>' +
+      '<table><thead><tr><th>#</th><th>Mannschaft</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    list.appendChild(div);
+  });
+}
+
+drawMap();
+renderVenues();
+renderMatches();
+renderTables();
+</script>
+</body>
+</html>
