@@ -1036,7 +1036,16 @@ function renderMap() {
       if (drawn.has(key)) continue;
       drawn.add(key);
       const o = cityByName[n];
-      el('line', { x1: c.x, y1: c.y, x2: o.x, y2: o.y, class: 'edge' }, edgeLayer);
+      if (Math.abs(c.x - o.x) > 500) {
+        const left = c.x < o.x ? c : o;
+        const right = c.x < o.x ? o : c;
+        const yAtRight = right.y + (left.y - right.y) * (1000 - right.x) / (left.x - right.x);
+        const yAtLeft = right.y + (left.y - right.y) * (0 - right.x) / (left.x - right.x);
+        el('line', { x1: right.x, y1: right.y, x2: 1000, y2: yAtRight, class: 'edge' }, edgeLayer);
+        el('line', { x1: 0, y1: yAtLeft, x2: left.x, y2: left.y, class: 'edge' }, edgeLayer);
+      } else {
+        el('line', { x1: c.x, y1: c.y, x2: o.x, y2: o.y, class: 'edge' }, edgeLayer);
+      }
     }
   }
   const reach = (!cur().isAI && state.phase === 'aktionen' && !state.busy) ? reachable(cur()) : new Set();
