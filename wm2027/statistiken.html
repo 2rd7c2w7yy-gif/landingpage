@@ -328,6 +328,9 @@
   <img src="banner.png" alt="WM 2027 Dashboard – Handball-WM 2027 in Deutschland">
 </a>
 <main>
+  <div class="section-title">🏳️ Team-Details</div>
+  <div class="card team-detail" id="teamDetail"></div>
+
   <div class="section-title">📈 Team-Statistiken</div>
   <div id="continentView">
     <p class="note" style="text-align:left; margin-top:0;">Kontinent wählen, dann eine Mannschaft per Flagge auswählen:</p>
@@ -337,7 +340,6 @@
     <button class="back-btn" id="backBtn">← Zurück zu den Kontinenten</button>
     <div class="section-title" id="flagTitle"></div>
     <div class="flag-grid" id="flagGrid"></div>
-    <div class="card team-detail hidden" id="teamDetail"></div>
   </div>
   <div class="section-title">📋 Alle 32 Mannschaften im Überblick</div>
   <div class="card team-table-wrap">
@@ -406,7 +408,6 @@ function renderContinents() {
 function showFlags(k) {
   document.getElementById('continentView').classList.add('hidden');
   document.getElementById('flagView').classList.remove('hidden');
-  document.getElementById('teamDetail').classList.add('hidden');
   document.getElementById('flagTitle').textContent = 'Mannschaften: ' + k;
   document.getElementById('flagGrid').innerHTML = TEAMS.filter(t => t.kontinent === k).map(t =>
     '<div class="flag-tile" data-team="' + t.team + '">' + t.flag + '<span class="tname">' + t.team + '</span></div>'
@@ -433,7 +434,7 @@ function showTeam(name) {
     '</div>' +
     '<table><thead><tr><th>Gruppe</th><th>Vorrunden-Spielort</th><th>WM-Titel</th><th>Notiz</th></tr></thead><tbody><tr' + (t.team === 'Deutschland' ? ' class="ger"' : '') + '><td>' + t.gruppe + '</td><td>' + t.ort + '</td><td>' + t.titel + '</td><td>' + (t.note || '–') + '</td></tr></tbody></table>' +
     squadHtml(t.team);
-  d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  d.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function renderTable() {
   document.getElementById('teamStatsBody').innerHTML = TEAMS.map(t =>
@@ -446,10 +447,10 @@ document.getElementById('backBtn').addEventListener('click', () => {
 });
 renderContinents();
 renderTable();
+showTeam('Deutschland');
 document.querySelectorAll('.team-link').forEach(el => el.addEventListener('click', () => {
   showFlags(el.dataset.k);
   showTeam(el.dataset.team);
-  document.getElementById('flagView').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }));
 
 </script>
