@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beste Spieler · WM 2027 Dashboard</title>
+<meta name="description" content="Beste Spieler zur Handball-Weltmeisterschaft der Männer 2027 in Deutschland.">
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --card-hover: #1c2330;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --ger: #ffcc00;
+    --green: #3fb950;
+    --gold: #d29922;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+    background: radial-gradient(1200px 600px at 50% -10%, #2a1b3d 0%, var(--bg) 55%) fixed, var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(13,17,23,.8);
+    position: sticky;
+    top: 0;
+    backdrop-filter: blur(8px);
+    z-index: 10;
+  }
+  .topbar a { color: var(--accent); text-decoration: none; font-weight: 600; font-size: .95rem; }
+  .topbar a:hover { text-decoration: underline; }
+  .topbar .brand { color: var(--text); font-weight: 700; }
+  header.hero {
+    text-align: center;
+    padding: 56px 24px 36px;
+  }
+  header.hero .ball { font-size: 3.4rem; }
+  header.hero h1 {
+    font-size: clamp(1.9rem, 4.5vw, 2.9rem);
+    letter-spacing: -0.02em;
+    margin-top: 10px;
+  }
+  header.hero h1 .de { color: var(--ger); }
+  header.hero p { color: var(--muted); margin-top: 10px; font-size: 1.05rem; }
+  .facts {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+  }
+  .facts span {
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,.03);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: .85rem;
+    color: var(--muted);
+  }
+  .facts b { color: var(--text); }
+  main {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 8px 24px 64px;
+  }
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.35rem;
+    letter-spacing: -0.01em;
+    margin: 36px 0 18px;
+  }
+  .section-title:first-child { margin-top: 12px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .map-layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 460px) 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .map-wrap { position: relative; }
+  svg.map { width: 100%; height: auto; display: block; }
+  svg.map .land {
+    fill: #1c2330;
+    stroke: #3d4757;
+    stroke-width: 2;
+  }
+  .venue-dot { cursor: pointer; }
+  .venue-dot circle.core {
+    fill: var(--accent);
+    stroke: #fff;
+    stroke-width: 2;
+    transition: r .15s ease;
+  }
+  .venue-dot circle.halo {
+    fill: var(--accent);
+    opacity: .18;
+  }
+  .venue-dot:hover circle.core, .venue-dot.active circle.core { fill: var(--ger); }
+  .venue-dot text {
+    fill: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    paint-order: stroke;
+    stroke: var(--bg);
+    stroke-width: 4px;
+    pointer-events: none;
+  }
+  .venue-list { display: flex; flex-direction: column; gap: 12px; }
+  .venue-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    background: rgba(255,255,255,.02);
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .venue-item:hover, .venue-item.active { border-color: var(--accent); background: var(--card-hover); }
+  .venue-item .pin { font-size: 1.4rem; line-height: 1.2; }
+  .venue-item h3 { font-size: 1.02rem; }
+  .venue-item .arena { color: var(--muted); font-size: .88rem; margin-top: 2px; }
+  .venue-item .tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .tag {
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .tag.vr { color: var(--accent); border-color: rgba(88,166,255,.4); }
+  .tag.hr { color: var(--gold); border-color: rgba(210,153,34,.4); }
+  .tag.finale { color: var(--ger); border-color: rgba(255,204,0,.45); background: rgba(255,204,0,.08); }
+  .matches { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .match {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    background: rgba(255,255,255,.02);
+  }
+  .match.ger { border-color: rgba(255,204,0,.5); background: rgba(255,204,0,.05); }
+  .match .when { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
+  .match .where { font-size: .85rem; color: var(--muted); margin-top: 2px; }
+  .match .teams {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+    font-size: 1.08rem;
+    font-weight: 700;
+  }
+  .match .teams .vs { color: var(--muted); font-size: .8rem; font-weight: 600; }
+  .match .teams .team.ger { color: var(--ger); }
+  .match .label { margin-top: 10px; font-size: .78rem; color: var(--accent); font-weight: 600; }
+  .tables {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+  }
+  .group { padding: 16px; }
+  .group h3 {
+    font-size: 1.02rem;
+    margin-bottom: 4px;
+  }
+  .group h3 .ort { color: var(--muted); font-weight: 500; font-size: .85rem; }
+  .table-scroll { overflow-x: auto; margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: .84rem; table-layout: fixed; }
+  th, td { padding: 6px 5px; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: center; width: 26px; }
+  th:nth-child(2), td:nth-child(2) { text-align: left; }
+  th:nth-child(n+3), td:nth-child(n+3) { width: 34px; }
+  thead th {
+    color: var(--muted);
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody tr { border-bottom: 1px solid rgba(48,54,61,.5); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr.qual { background: rgba(63,185,80,.07); }
+  tbody tr.ger { background: rgba(255,204,0,.09); font-weight: 700; }
+  tbody tr.ger td:first-child { color: var(--ger); }
+  .note { color: var(--muted); font-size: .85rem; margin-top: 18px; text-align: center; }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: .85rem;
+    padding: 24px;
+    border-top: 1px solid var(--border);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  @media (max-width: 860px) {
+    .map-layout { grid-template-columns: 1fr; }
+  }
+  .team-table-wrap { overflow-x: auto; }
+  .team-table { min-width: 760px; }
+  .stars { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+  .star {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    background: rgba(255,255,255,.02);
+  }
+  .star .name { font-size: 1.08rem; font-weight: 700; }
+  .star .team { color: var(--ger); font-weight: 700; font-size: .85rem; }
+  .star .role { color: var(--muted); font-size: .85rem; margin-top: 2px; }
+  .star .note { color: var(--muted); font-size: .86rem; line-height: 1.4; margin-top: 8px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  .stat-tile {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    background: var(--card);
+    text-align: center;
+  }
+  .stat-tile .value { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.02em; }
+  .stat-tile .key { color: var(--muted); font-size: .85rem; margin-top: 6px; }
+  .live-dot {
+    display: inline-block;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: #f85149;
+    margin-right: 7px;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+  .curio-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .curio {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    background: rgba(255,255,255,.02);
+    font-size: .92rem;
+    line-height: 1.45;
+  }
+  .curio b { color: var(--ger); }
+
+  .banner { display: block; width: 100%; line-height: 0; }
+  .banner img { width: 100%; height: auto; max-height: 180px; object-fit: cover; display: block; }
+  .tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+  a.tile {
+    display: block;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 24px;
+    text-decoration: none;
+    color: var(--text);
+    transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+  }
+  a.tile:hover { transform: translateY(-4px); border-color: var(--ger); box-shadow: 0 12px 32px rgba(0,0,0,.45); }
+  a.tile .emoji { font-size: 2.2rem; line-height: 1; }
+  a.tile h2 { font-size: 1.25rem; margin-top: 12px; }
+  a.tile p { color: var(--muted); font-size: .9rem; line-height: 1.45; margin-top: 6px; }
+  a.tile .open { display: inline-block; margin-top: 14px; font-weight: 600; color: var(--accent); font-size: .92rem; }
+  a.tile:hover .open::after { content: " →"; }
+  .continent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  .continent {
+    border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+    background: var(--card); cursor: pointer; text-align: center;
+    transition: border-color .15s ease, transform .15s ease;
+  }
+  .continent:hover { border-color: var(--ger); transform: translateY(-3px); }
+  .continent .flag { font-size: 2rem; }
+  .continent h3 { margin-top: 8px; font-size: 1.05rem; }
+  .continent .count { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+  .flag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+  .flag-tile {
+    border: 1px solid var(--border); border-radius: 12px; padding: 16px 8px;
+    background: var(--card); cursor: pointer; text-align: center;
+    font-size: 2rem; transition: border-color .15s ease, transform .15s ease;
+  }
+  .flag-tile:hover { border-color: var(--accent); transform: scale(1.05); }
+  .flag-tile .tname { display: block; font-size: .78rem; color: var(--text); margin-top: 6px; }
+  .back-btn {
+    font: inherit; font-size: .88rem; font-weight: 600; color: var(--accent);
+    background: none; border: 1px solid var(--border); border-radius: 999px;
+    padding: 7px 14px; cursor: pointer; margin-bottom: 14px;
+  }
+  .back-btn:hover { border-color: var(--accent); }
+  .team-detail { margin-top: 18px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="brand">🤾 WM 2027 Dashboard</span>
+  <a href="./">← Zur Hauptseite</a>
+</div>
+<a class="banner" href="./" title="Klick: zurück zur Hauptseite des WM-2027-Dashboards">
+  <img src="banner.png" alt="WM 2027 Dashboard – Handball-WM 2027 in Deutschland">
+</a>
+<main>
+  <div class="section-title">⭐ Die Stars des Turniers</div>
+  <div class="stars" id="starList"></div>
+  <p class="note">Redaktionelle Auswahl der Schlüsselspieler je Top-Nation – Stand vor Turnierbeginn (Kader der WM 2027).</p>
+</main>
+<footer>
+  Daten: IHF / DHB – Auslosung vom 10. Juni 2026 · <a href="./">WM 2027 Dashboard</a> · <a href="../">Landingpage</a>
+</footer>
+<script>
+const STARS = [
+  { name: 'Mathias Gidsel', team: 'Dänemark', role: 'Rückraum Mitte · Füchse Berlin', note: 'Kopf des Titelverteidigers, MVP-Kandidat und eines der gefährlichsten Rückraumduos der Welt.' },
+  { name: 'Simon Pytlick', team: 'Dänemark', role: 'Rückraum links · SG Flensburg-Handewitt', note: 'Explosiv und abschlussstark – bildet mit Gidsel das dänische Top-Duo.' },
+  { name: 'Emil Nielsen', team: 'Dänemark', role: 'Torwart', note: 'Hüter des amtierenden Weltmeisters, sicherer Rückhalt im dänischen Kasten.' },
+  { name: 'Sander Sagosen', team: 'Norwegen', role: 'Rückraum Mitte', note: 'Anführer der norwegischen Umschaltmaschine, kann jedes Spiel allein entscheiden.' },
+  { name: 'Tobias Grøndahl', team: 'Norwegen', role: 'Rückraum rechts', note: 'Wichtiger Aktivposten im norwegischen Rückraum neben Sagosen.' },
+  { name: 'Jim Gottfridsson', team: 'Schweden', role: 'Rückraum Mitte · OTP Bank-PICK Szeged', note: 'Zweifacher EM-MVP, Spielintelligenz auf Weltklasse-Niveau.' },
+  { name: 'Felix Claar', team: 'Schweden', role: 'Rückraum links', note: 'Schwedens torgefährliche Offensivwaffe aus dem Rückraum.' },
+  { name: 'Ómar Ingi Magnússon', team: 'Island', role: 'Rückraum links · SC Magdeburg', note: 'Variabler Werfer, einer der Führungsspieler Islands.' },
+  { name: 'Dika Mem', team: 'Frankreich', role: 'Rückraum rechts', note: 'Kreativität und Torgefahr im französischen Rekordmeister-Team.' },
+  { name: 'Johannes Golla', team: 'Deutschland', role: 'Kreis · MT Melsungen', note: 'Kapitän des DHB-Teams, 123 Länderspiele, 428 Tore – bester Kreisläufer der Welt.' },
+  { name: 'Andreas Wolff', team: 'Deutschland', role: 'Torwart', note: 'Erfahrener Keeper, Rückhalt der deutschen Mannschaft.' },
+  { name: 'Juri Knorr', team: 'Deutschland', role: 'Rückraum Mitte', note: 'Spielmacher und Torschütze im deutschen Rückraum.' }
+];
+document.getElementById('starList').innerHTML = STARS.map(s =>
+  '<div class="star"><div class="name">' + s.name + '</div><div class="team">' + s.team + '</div><div class="role">' + s.role + '</div><div class="note">' + s.note + '</div></div>'
+).join('');
+
+</script>
+</body>
+</html>
