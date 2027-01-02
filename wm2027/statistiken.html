@@ -438,7 +438,7 @@ function showTeam(name) {
 }
 function renderTable() {
   document.getElementById('teamStatsBody').innerHTML = TEAMS.map(t =>
-    '<tr' + (t.team === 'Deutschland' ? ' class="ger"' : '') + '><td>' + t.flag + '</td><td>' + t.team + '</td><td>' + t.kontinent + '</td><td>' + t.gruppe + '</td><td>' + t.ort + '</td><td>' + t.titel + '</td><td>' + (t.note || '–') + '</td></tr>'
+    '<tr' + (t.team === 'Deutschland' ? ' class="ger"' : '') + '><td>' + t.flag + '</td><td><span class="team-link" data-team="' + t.team + '">' + t.team + '</span></td><td>' + t.kontinent + '</td><td>' + t.gruppe + '</td><td>' + t.ort + '</td><td>' + t.titel + '</td><td>' + (t.note || '–') + '</td></tr>'
   ).join('');
 }
 document.getElementById('backBtn').addEventListener('click', () => {
@@ -448,6 +448,7 @@ document.getElementById('backBtn').addEventListener('click', () => {
 renderContinents();
 renderTable();
 showTeam('Deutschland');
+document.querySelectorAll('.team-link').forEach(el => el.addEventListener('click', () => showTeam(el.dataset.team)));
 document.querySelectorAll('.team-link').forEach(el => el.addEventListener('click', () => {
   showFlags(el.dataset.k);
   showTeam(el.dataset.team);
