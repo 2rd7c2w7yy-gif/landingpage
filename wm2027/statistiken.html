@@ -315,6 +315,8 @@
   .squad-list li { padding: 3px 0; break-inside: avoid; }
   .squad-list .pos { color: var(--muted); font-size: .78rem; }
   @media (max-width: 600px) { .squad-list { columns: 1; } }
+  .team-link { cursor: pointer; color: var(--accent); font-weight: 600; }
+  .team-link:hover { text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -444,6 +446,11 @@ document.getElementById('backBtn').addEventListener('click', () => {
 });
 renderContinents();
 renderTable();
+document.querySelectorAll('.team-link').forEach(el => el.addEventListener('click', () => {
+  showFlags(el.dataset.k);
+  showTeam(el.dataset.team);
+  document.getElementById('flagView').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}));
 
 </script>
 </body>
