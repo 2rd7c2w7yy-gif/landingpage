@@ -217,6 +217,75 @@
   @media (max-width: 860px) {
     .map-layout { grid-template-columns: 1fr; }
   }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 4px 0 8px;
+  }
+  .tab-btn {
+    font: inherit;
+    font-size: .95rem;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 9px 18px;
+    cursor: pointer;
+    transition: color .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+  .tab-btn.active {
+    color: #0d1117;
+    background: var(--ger);
+    border-color: var(--ger);
+  }
+  section.tab { display: none; }
+  section.tab.active { display: block; }
+  .team-table-wrap { overflow-x: auto; }
+  .team-table { min-width: 760px; }
+  .stars { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+  .star {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    background: rgba(255,255,255,.02);
+  }
+  .star .name { font-size: 1.08rem; font-weight: 700; }
+  .star .team { color: var(--ger); font-weight: 700; font-size: .85rem; }
+  .star .role { color: var(--muted); font-size: .85rem; margin-top: 2px; }
+  .star .note { color: var(--muted); font-size: .86rem; line-height: 1.4; margin-top: 8px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  .stat-tile {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    background: var(--card);
+    text-align: center;
+  }
+  .stat-tile .value { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.02em; }
+  .stat-tile .key { color: var(--muted); font-size: .85rem; margin-top: 6px; }
+  .live-dot {
+    display: inline-block;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: #f85149;
+    margin-right: 7px;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+  .curio-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .curio {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    background: rgba(255,255,255,.02);
+    font-size: .92rem;
+    line-height: 1.45;
+  }
+  .curio b { color: var(--ger); }
 </style>
 </head>
 <body>
@@ -239,6 +308,14 @@
 </header>
 
 <main>
+  <nav class="tabs" id="tabNav">
+    <button class="tab-btn active" data-tab="overview">🗺️ Übersicht</button>
+    <button class="tab-btn" data-tab="teams">📈 Team-Statistiken</button>
+    <button class="tab-btn" data-tab="stars">⭐ Beste Spieler</button>
+    <button class="tab-btn" data-tab="live">🔴 Live-Kennzahlen</button>
+  </nav>
+
+  <section class="tab active" id="tab-overview">
   <div class="section-title">📍 Spielstätten</div>
   <div class="card">
     <div class="map-layout">
@@ -255,6 +332,32 @@
   <div class="section-title">📊 Tabellen – Vorrunde</div>
   <div class="tables" id="tableList"></div>
   <p class="note">Turnierbeginn: 13. Januar 2027. Die Tabellen werden nach jedem Spieltag aktualisiert (aktuell: alle Mannschaften bei 0 Spielen). Die ersten Drei jeder Gruppe erreichen die Hauptrunde in Köln und Hannover, die Vierten spielen den President’s Cup in Magdeburg.</p>
+  </section>
+
+  <section class="tab" id="tab-teams">
+    <div class="section-title">📈 Statistiken aller 32 Mannschaften</div>
+    <div class="card team-table-wrap">
+      <table class="team-table">
+        <thead><tr><th>Mannschaft</th><th>Gruppe</th><th>Vorrunden-Spielort</th><th>WM-Titel</th><th>Notiz</th><th>Sp</th><th>Tore</th><th>Paraden</th><th>7m traf</th><th>2-Min</th></tr></thead>
+        <tbody id="teamStatsBody"></tbody>
+      </table>
+    </div>
+    <p class="note">Live-Spalten (ab 13.01.2027 nach jedem Spiel aktualisiert, aktuell 0). WM-Titel Stand vor Turnierbeginn; Debüt = erste WM-Teilnahme.</p>
+  </section>
+
+  <section class="tab" id="tab-stars">
+    <div class="section-title">⭐ Die Stars des Turniers</div>
+    <div class="stars" id="starList"></div>
+    <p class="note">Redaktionelle Auswahl der Schlüsselspieler je Top-Nation – Stand vor Turnierbeginn (Kader der WM 2027).</p>
+  </section>
+
+  <section class="tab" id="tab-live">
+    <div class="section-title"><span class="live-dot"></span>Live-Kennzahlen zum Turnier</div>
+    <div class="stat-grid" id="liveStats"></div>
+    <div class="section-title">🤪 Kurioses zur WM 2027</div>
+    <div class="curio-list" id="curioList"></div>
+    <p class="note">Live-Kennzahlen werden während des Turniers (13.–31.01.2027) laufend aktualisiert – vor Turnierbeginn zeigen sie den Ausgangswert.</p>
+  </section>
 </main>
 
 <footer>
@@ -380,10 +483,112 @@ function renderTables() {
   });
 }
 
+const TEAM_STATS = [
+  { team: 'Deutschland', gruppe: 'A', ort: 'München', titel: 3, note: 'Gastgeber' },
+  { team: 'Serbien', gruppe: 'A', ort: 'München', titel: 0, note: '' },
+  { team: 'Tunesien', gruppe: 'A', ort: 'München', titel: 0, note: 'Rekord-Afrikameister' },
+  { team: 'Uruguay', gruppe: 'A', ort: 'München', titel: 0, note: '' },
+  { team: 'Italien', gruppe: 'B', ort: 'Stuttgart', titel: 0, note: '' },
+  { team: 'Ägypten', gruppe: 'B', ort: 'Stuttgart', titel: 0, note: 'Afrikameister 2026' },
+  { team: 'Kap Verde', gruppe: 'B', ort: 'Stuttgart', titel: 0, note: '' },
+  { team: 'Saudi-Arabien', gruppe: 'B', ort: 'Stuttgart', titel: 0, note: 'Wildcard' },
+  { team: 'Kroatien', gruppe: 'C', ort: 'München', titel: 1, note: 'Weltmeister 2003' },
+  { team: 'Spanien', gruppe: 'C', ort: 'München', titel: 2, note: 'Weltmeister 2005, 2013' },
+  { team: 'Chile', gruppe: 'C', ort: 'München', titel: 0, note: '' },
+  { team: 'Türkei', gruppe: 'C', ort: 'München', titel: 0, note: 'WM-Debüt 2027 (Wildcard)' },
+  { team: 'Frankreich', gruppe: 'D', ort: 'Stuttgart', titel: 6, note: 'Rekordweltmeister' },
+  { team: 'Argentinien', gruppe: 'D', ort: 'Stuttgart', titel: 0, note: '' },
+  { team: 'Brasilien', gruppe: 'D', ort: 'Stuttgart', titel: 0, note: '' },
+  { team: 'Kuwait', gruppe: 'D', ort: 'Stuttgart', titel: 0, note: '' },
+  { team: 'Schweden', gruppe: 'E', ort: 'Kiel', titel: 4, note: '' },
+  { team: 'Norwegen', gruppe: 'E', ort: 'Kiel', titel: 0, note: '' },
+  { team: 'Griechenland', gruppe: 'E', ort: 'Kiel', titel: 0, note: '' },
+  { team: 'Katar', gruppe: 'E', ort: 'Kiel', titel: 0, note: 'Vize-WM 2015' },
+  { team: 'Portugal', gruppe: 'F', ort: 'Magdeburg', titel: 0, note: '' },
+  { team: 'Färöer', gruppe: 'F', ort: 'Magdeburg', titel: 0, note: 'WM-Debüt 2027' },
+  { team: 'Polen', gruppe: 'F', ort: 'Magdeburg', titel: 0, note: '' },
+  { team: 'Algerien', gruppe: 'F', ort: 'Magdeburg', titel: 0, note: '' },
+  { team: 'Dänemark', gruppe: 'G', ort: 'Kiel', titel: 4, note: 'Titelverteidiger 2019–2025' },
+  { team: 'Slowenien', gruppe: 'G', ort: 'Kiel', titel: 0, note: '' },
+  { team: 'USA', gruppe: 'G', ort: 'Kiel', titel: 0, note: '' },
+  { team: 'Angola', gruppe: 'G', ort: 'Kiel', titel: 0, note: '' },
+  { team: 'Island', gruppe: 'H', ort: 'Magdeburg', titel: 0, note: '' },
+  { team: 'Nordmazedonien', gruppe: 'H', ort: 'Magdeburg', titel: 0, note: '' },
+  { team: 'Bahrain', gruppe: 'H', ort: 'Magdeburg', titel: 0, note: '' },
+  { team: 'Japan', gruppe: 'H', ort: 'Magdeburg', titel: 0, note: '' }
+];
+
+const STARS = [
+  { name: 'Mathias Gidsel', team: 'Dänemark', role: 'Rückraum Mitte · Füchse Berlin', note: 'Kopf des Titelverteidigers, MVP-Kandidat und eines der gefährlichsten Rückraumduos der Welt.' },
+  { name: 'Simon Pytlick', team: 'Dänemark', role: 'Rückraum links · SG Flensburg-Handewitt', note: 'Explosiv und abschlussstark – bildet mit Gidsel das dänische Top-Duo.' },
+  { name: 'Emil Nielsen', team: 'Dänemark', role: 'Torwart', note: 'Hüter des amtierenden Weltmeisters, sicherer Rückhalt im dänischen Kasten.' },
+  { name: 'Sander Sagosen', team: 'Norwegen', role: 'Rückraum Mitte', note: 'Anführer der norwegischen Umschaltmaschine, kann jedes Spiel allein entscheiden.' },
+  { name: 'Tobias Grøndahl', team: 'Norwegen', role: 'Rückraum rechts', note: 'Wichtiger Aktivposten im norwegischen Rückraum neben Sagosen.' },
+  { name: 'Jim Gottfridsson', team: 'Schweden', role: 'Rückraum Mitte · OTP Bank-PICK Szeged', note: 'Zweifacher EM-MVP, Spielintelligenz auf Weltklasse-Niveau.' },
+  { name: 'Felix Claar', team: 'Schweden', role: 'Rückraum links', note: 'Schwedens torgefährliche Offensivwaffe aus dem Rückraum.' },
+  { name: 'Ómar Ingi Magnússon', team: 'Island', role: 'Rückraum links · SC Magdeburg', note: 'Variabler Werfer, einer der Führungsspieler Islands.' },
+  { name: 'Dika Mem', team: 'Frankreich', role: 'Rückraum rechts', note: 'Kreativität und Torgefahr im französischen Rekordmeister-Team.' },
+  { name: 'Johannes Golla', team: 'Deutschland', role: 'Kreis · MT Melsungen', note: 'Kapitän des DHB-Teams, 123 Länderspiele, 428 Tore – bester Kreisläufer der Welt.' },
+  { name: 'Andreas Wolff', team: 'Deutschland', role: 'Torwart', note: 'Erfahrener Keeper, Rückhalt der deutschen Mannschaft.' },
+  { name: 'Juri Knorr', team: 'Deutschland', role: 'Rückraum Mitte', note: 'Spielmacher und Torschütze im deutschen Rückraum.' }
+];
+
+const LIVE_STATS = [
+  { key: 'Tore gesamt', value: '0' },
+  { key: 'Meiste Tore in einem Spiel', value: '–' },
+  { key: 'Paraden gesamt', value: '0' },
+  { key: '7-Meter-Quote', value: '–' },
+  { key: 'Meiste 2-Minuten-Strafen', value: '0' },
+  { key: 'Schnellstes Tor nach Anpfiff', value: '–' },
+  { key: 'Längste Siegesserie', value: '0' },
+  { key: 'Zuschauerschnitt pro Spiel', value: '–' }
+];
+
+const CURIOSITIES = [
+  '<b>112 Spiele</b> an 17 Spieltagen in 6 Städten – vom 13. bis 31. Januar 2027.',
+  '<b>20 Jahre nach dem Wintermärchen:</b> 2007 wurde Deutschland erstmals alleiniger Herren-Weltmeister – 2027 kehrt die WM wieder komplett nach Deutschland zurück.',
+  '<b>Rekordweltmeister Frankreich</b> mit 6 Titeln (zuletzt 2017), gefolgt von Dänemark (4, 2019–2025), Schweden (4) und Deutschland (3: 1938, 1978, 2007).',
+  '<b>Größte Arena:</b> LANXESS arena Köln mit 19.250 Plätzen (Hauptrunde & Finale), <b>kleinste:</b> Porsche-Arena Stuttgart mit 6.200 Plätzen.',
+  '<b>Zwei WM-Debütanten:</b> die Färöer (über die Play-offs) und die Türkei (Wildcard) sind erstmals dabei.',
+  '<b>32 Teams aus 5 Kontinenten</b> – Europa stellt 17, Afrika 5, Asien 4, Süd-/Zentralamerika 4, Nordamerika 1.',
+  '<b>Katar</b> war 2015 das erste nicht-europäische Team in einem WM-Finale (Silber im eigenen Land).'
+];
+
+function showTab(id) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + id));
+}
+
+function renderTeamStats() {
+  const body = document.getElementById('teamStatsBody');
+  body.innerHTML = TEAM_STATS.map(t => {
+    const cls = t.team === 'Deutschland' ? ' class="ger"' : '';
+    return '<tr' + cls + '><td>' + t.team + '</td><td>' + t.gruppe + '</td><td>' + t.ort + '</td><td>' + t.titel + '</td><td>' + (t.note || '–') + '</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>';
+  }).join('');
+}
+
+function renderStars() {
+  document.getElementById('starList').innerHTML = STARS.map(s =>
+    '<div class="star"><div class="name">' + s.name + '</div><div class="team">' + s.team + '</div><div class="role">' + s.role + '</div><div class="note">' + s.note + '</div></div>'
+  ).join('');
+}
+
+function renderLive() {
+  document.getElementById('liveStats').innerHTML = LIVE_STATS.map(s =>
+    '<div class="stat-tile"><div class="value">' + s.value + '</div><div class="key">' + s.key + '</div></div>'
+  ).join('');
+  document.getElementById('curioList').innerHTML = CURIOSITIES.map(c => '<div class="curio">' + c + '</div>').join('');
+}
+
+document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
 drawMap();
 renderVenues();
 renderMatches();
 renderTables();
+renderTeamStats();
+renderStars();
+renderLive();
 </script>
 </body>
 </html>
