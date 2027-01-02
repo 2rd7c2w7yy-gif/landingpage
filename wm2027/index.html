@@ -305,6 +305,16 @@
   .back-btn:hover { border-color: var(--accent); }
   .team-detail { margin-top: 18px; }
   .hidden { display: none; }
+  .venue-detail {
+    margin-top: 20px;
+    border: 1px solid var(--ger);
+    border-radius: 14px;
+    padding: 18px 20px;
+    background: rgba(255,204,0,.06);
+  }
+  .venue-detail h3 { font-size: 1.15rem; }
+  .venue-detail .sub { color: var(--muted); font-size: .88rem; margin-top: 2px; }
+  .venue-detail p { color: var(--text); font-size: .92rem; line-height: 1.5; margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -346,6 +356,7 @@
       </div>
       <div class="venue-list" id="venueList"></div>
     </div>
+    <div class="venue-detail hidden" id="venueDetail"></div>
   </div>
 
   <div class="section-title">⏭️ Nächste Spiele</div>
@@ -363,12 +374,12 @@
 
 <script>
 const VENUES = [
-  { id: 'muenchen',  stadt: 'München',   lon: 11.57, lat: 48.14, arena: 'SAP Garden',         kap: '10.299 Plätze', phase: ['Vorrunde A + C', 'Eröffnungsspiel'], tags: ['vr'] },
-  { id: 'stuttgart', stadt: 'Stuttgart', lon: 9.18,  lat: 48.78, arena: 'Porsche-Arena',      kap: '6.200 Plätze',  phase: ['Vorrunde B + D'], tags: ['vr'] },
-  { id: 'kiel',      stadt: 'Kiel',      lon: 10.12, lat: 54.32, arena: 'MERKUR Ostseehalle', kap: '10.250 Plätze', phase: ['Vorrunde E + G'], tags: ['vr'] },
-  { id: 'magdeburg', stadt: 'Magdeburg', lon: 11.63, lat: 52.13, arena: 'GETEC-Arena',        kap: '6.500 Plätze',  phase: ['Vorrunde F + H', 'President’s Cup'], tags: ['vr'] },
-  { id: 'hannover',  stadt: 'Hannover',  lon: 9.73,  lat: 52.37, arena: 'ZAG-Arena',          kap: '10.000 Plätze', phase: ['Hauptrunde'], tags: ['hr'] },
-  { id: 'koeln',     stadt: 'Köln',      lon: 6.96,  lat: 50.94, arena: 'LANXESS arena',      kap: '19.250 Plätze', phase: ['Hauptrunde', 'Finalrunde & Finale'], tags: ['hr', 'finale'] }
+  { id: 'muenchen',  stadt: 'München',   lon: 11.57, lat: 48.14, arena: 'SAP Garden',         kap: '10.299 Plätze', phase: ['Vorrunde A + C', 'Eröffnungsspiel'], tags: ['vr'], info: 'Eröffnet die WM am 13.01.2027 – hier steigt das Eröffnungsspiel Serbien gegen Uruguay (17:30 Uhr) und direkt danach das erste Spiel der deutschen Mannschaft gegen Tunesien (20:30 Uhr). Dazu alle Spiele der Gruppen A und C bis 19.01.' },
+  { id: 'stuttgart', stadt: 'Stuttgart', lon: 9.18,  lat: 48.78, arena: 'Porsche-Arena',      kap: '6.200 Plätze',  phase: ['Vorrunde B + D'], tags: ['vr'], info: 'Kleinste WM-Arena. Austragungsort der Gruppen B (mit Italien, Ägypten, Kap Verde, Saudi-Arabien) und D (mit Frankreich, Argentinien, Brasilien, Kuwait), 14.–18.01.2027.' },
+  { id: 'kiel',      stadt: 'Kiel',      lon: 10.12, lat: 54.32, arena: 'MERKUR Ostseehalle', kap: '10.250 Plätze', phase: ['Vorrunde E + G'], tags: ['vr'], info: 'Die Skandinavier sind zu Hause: Gruppen E (Schweden, Norwegen, Griechenland, Katar) und G (Dänemark, Slowenien, USA, Angola) spielen hier vom 14./15. bis 19.01.2027.' },
+  { id: 'magdeburg', stadt: 'Magdeburg', lon: 11.63, lat: 52.13, arena: 'GETEC-Arena',        kap: '6.500 Plätze',  phase: ['Vorrunde F + H', 'President’s Cup'], tags: ['vr'], info: 'Gruppen F (Portugal, Färöer, Polen, Algerien) und H (Island, Nordmazedonien, Bahrain, Japan) vom 14.–19.01. – danach kämpfen die Gruppenvierten hier im President’s Cup um die Plätze 25–32.' },
+  { id: 'hannover',  stadt: 'Hannover',  lon: 9.73,  lat: 52.37, arena: 'ZAG-Arena',          kap: '10.000 Plätze', phase: ['Hauptrunde'], tags: ['hr'], info: 'Ab dem 20.01.2027 Hauptrunden-Spielort: Zwei Sechsergruppen tragen hier vom 20. bis 25.01. ihre Hauptrundenspiele aus – parallel zur LANXESS arena in Köln.' },
+  { id: 'koeln',     stadt: 'Köln',      lon: 6.96,  lat: 50.94, arena: 'LANXESS arena',      kap: '19.250 Plätze', phase: ['Hauptrunde', 'Finalrunde & Finale'], tags: ['hr', 'finale'], info: 'Die „Kathedrale des Handballs“: größte WM-Arena mit 19.250 Plätzen. Hauptrunde ab 20.01., Viertelfinale am 27.01., Halbfinale am 29.01. und das Finale am Sonntag, 31.01.2027 um 20:30 Uhr.' }
 ];
 
 const GROUPS = [
@@ -427,6 +438,7 @@ function drawMap() {
     g.appendChild(halo); g.appendChild(core); g.appendChild(title); g.appendChild(label);
     g.addEventListener('mouseenter', () => setActive(v.id));
     g.addEventListener('mouseleave', () => setActive(null));
+    g.addEventListener('click', () => showVenue(v.id));
     svg.appendChild(g);
   });
 }
@@ -441,8 +453,17 @@ function renderVenues() {
     div.innerHTML = '<div class="pin">📌</div><div><h3>' + v.stadt + '</h3><div class="arena">' + v.arena + ' · ' + v.kap + ' · ' + v.phase.join(' · ') + '</div><div class="tags">' + tags + '</div></div>';
     div.addEventListener('mouseenter', () => setActive(v.id));
     div.addEventListener('mouseleave', () => setActive(null));
+    div.addEventListener('click', () => showVenue(v.id));
     list.appendChild(div);
   });
+}
+
+function showVenue(id) {
+  setActive(id);
+  const v = VENUES.find(x => x.id === id);
+  const d = document.getElementById('venueDetail');
+  d.classList.remove('hidden');
+  d.innerHTML = '<h3>📍 ' + v.stadt + '</h3><div class="sub">' + v.arena + ' · ' + v.kap + ' · ' + v.phase.join(' · ') + '</div><p>' + v.info + '</p>';
 }
 
 function setActive(id) {
