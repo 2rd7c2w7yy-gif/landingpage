@@ -449,7 +449,6 @@ renderContinents();
 renderTable();
 showTeam('Deutschland');
 document.querySelectorAll('.team-link').forEach(el => el.addEventListener('click', () => {
-  showFlags(el.dataset.k);
   showTeam(el.dataset.team);
 }));
 
