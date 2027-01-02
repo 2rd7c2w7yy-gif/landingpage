@@ -102,7 +102,7 @@
     stroke: #3d4757;
     stroke-width: 2;
   }
-  .venue-dot { cursor: pointer; }
+  .venue-dot { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   .venue-dot circle.core {
     fill: var(--accent);
     stroke: #fff;
@@ -133,6 +133,8 @@
     padding: 14px 16px;
     background: rgba(255,255,255,.02);
     cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
     transition: border-color .15s ease, background .15s ease;
   }
   .venue-item:hover, .venue-item.active { border-color: var(--accent); background: var(--card-hover); }
@@ -439,6 +441,7 @@ function drawMap() {
     g.addEventListener('mouseenter', () => setActive(v.id));
     g.addEventListener('mouseleave', () => setActive(null));
     g.addEventListener('click', () => showVenue(v.id));
+    g.addEventListener('touchend', e => { e.preventDefault(); showVenue(v.id); });
     svg.appendChild(g);
   });
 }
@@ -454,6 +457,7 @@ function renderVenues() {
     div.addEventListener('mouseenter', () => setActive(v.id));
     div.addEventListener('mouseleave', () => setActive(null));
     div.addEventListener('click', () => showVenue(v.id));
+    div.addEventListener('touchend', e => { e.preventDefault(); showVenue(v.id); });
     list.appendChild(div);
   });
 }
@@ -464,6 +468,7 @@ function showVenue(id) {
   const d = document.getElementById('venueDetail');
   d.classList.remove('hidden');
   d.innerHTML = '<h3>📍 ' + v.stadt + '</h3><div class="sub">' + v.arena + ' · ' + v.kap + ' · ' + v.phase.join(' · ') + '</div><p>' + v.info + '</p>';
+  d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 function setActive(id) {
